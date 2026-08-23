@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Click Challenge 👆</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    color: white;
+
+    background:
+        radial-gradient(circle at top, #581c87, transparent 40%),
+        #08080c;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px;
+}
+
+.game {
+    width: 100%;
+    max-width: 700px;
+    text-align: center;
+}
+
+.back {
+    color: #c4b5fd;
+    text-decoration: none;
+}
+
+h1 {
+    font-size: 55px;
+    margin: 15px 0 5px;
+}
+
+.subtitle {
+    color: #aaa;
+}
+
+.stats {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin: 25px 0;
+    flex-wrap: wrap;
+}
+
+.stat {
+    min-width: 130px;
+    padding: 15px 20px;
+    border-radius: 18px;
+
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.1);
+}
+
+.stat b {
+    display: block;
+    font-size: 28px;
+    color: #c4b5fd;
+}
+
+#clickButton {
+    width: 100%;
+    height: 300px;
+
+    border: 0;
+    border-radius: 30px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #7c3aed,
+            #ec4899
+        );
+
+    color: white;
+
+    font-size: 45px;
+    font-weight: 900;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 20px 60px rgba(124,58,237,.35);
+
+    transition: .08s;
+}
+
+#clickButton:active {
+    transform: scale(.96);
+}
+
+.disabled {
+    opacity: .5;
+    cursor: not-allowed !important;
+}
+
+#start {
+    margin-top: 20px;
+
+    border: 0;
+    border-radius: 15px;
+
+    padding: 15px 30px;
+
+    background: #fff;
+    color: #111;
+
+    font-size: 17px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+#start:active {
+    transform: scale(.96);
+}
+
+#result {
+    margin-top: 20px;
+
+    font-size: 22px;
+    font-weight: bold;
+
+    min-height: 30px;
+}
+
+@media(max-width:600px) {
+
+    h1 {
+        font-size: 42px;
+    }
+
+    #clickButton {
+        height: 250px;
+        font-size: 35px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+<a class="back" href="/">
+    ← Back to MiniGame Hub
+</a>
+
+<h1>👆 Click Challenge</h1>
+
+<p class="subtitle">
+    Click as fast as possible for 10 seconds!
+</p>
+
+<div class="stats">
+
+    <div class="stat">
+        <b id="clicks">0</b>
+        Clicks
+    </div>
+
+    <div class="stat">
+        <b id="time">10</b>
+        Seconds
+    </div>
+
+    <div class="stat">
+        <b id="cps">0</b>
+        CPS
+    </div>
+
+</div>
+
+<button
+    id="clickButton"
+    class="disabled"
+    disabled
+>
+    CLICK!
+</button>
+
+<br>
+
+<button id="start">
+    START GAME 🚀
+</button>
+
+<div id="result"></div>
+
+</div>
+
+
+<!-- =========================
+     SOUNDS
+========================= -->
+
+<audio id="clickSound" preload="auto">
+    <source src="/sounds/click.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="winSound" preload="auto">
+    <source src="/sounds/win.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="gameMusic" loop preload="auto">
+    <source src="/sounds/menu.mp3" type="audio/mpeg">
+</audio>
+
+
+<script>
+
+/* =========================
+   ELEMENTS
+========================= */
+
+const clickButton =
+    document.getElementById("clickButton");
+
+const startButton =
+    document.getElementById("start");
+
+const clicksText =
+    document.getElementById("clicks");
+
+const timeText =
+    document.getElementById("time");
+
+const cpsText =
+    document.getElementById("cps");
+
+const result =
+    document.getElementById("result");
+
+
+/* =========================
+   SOUNDS
+========================= */
+
+const clickSound =
+    document.getElementById("clickSound");
+
+const winSound =
+    document.getElementById("winSound");
+
+const gameMusic =
+    document.getElementById("gameMusic");
+
+
+/* =========================
+   MUSIC SETTING
+========================= */
+
+const musicOn =
+    localStorage.getItem("musicOn") === "true";
+
+
+/* =========================
+   GAME VARIABLES
+========================= */
+
+let clicks = 0;
+
+let time = 10;
+
+let running = false;
+
+let timer;
+
+
+/* =========================
+   START GAME
+========================= */
+
+function startGame() {
+
+    clicks = 0;
+    time = 10;
+    running = true;
+
+    clicksText.textContent = "0";
+    timeText.textContent = "10";
+    cpsText.textContent = "0";
+
+    result.textContent = "";
+
+    clickButton.disabled = false;
+
+    clickButton.classList.remove(
+        "disabled"
+    );
+
+    startButton.disabled = true;
+
+    startButton.textContent =
+        "GO! 🔥";
+
+
+    /* LOW BACKGROUND MUSIC */
+
+    if (musicOn) {
+
+        gameMusic.volume = 0.08;
+
+        gameMusic.currentTime = 0;
+
+        gameMusic.play().catch(() => {});
+
+    }
+
+
+    timer = setInterval(() => {
+
+        time--;
+
+        timeText.textContent = time;
+
+        if (time <= 0) {
+
+            endGame();
+
+        }
+
+    }, 1000);
+
+}
+
+
+/* =========================
+   END GAME
+========================= */
+
+function endGame() {
+
+    clearInterval(timer);
+
+    running = false;
+
+    clickButton.disabled = true;
+
+    clickButton.classList.add(
+        "disabled"
+    );
+
+    startButton.disabled = false;
+
+    startButton.textContent =
+        "PLAY AGAIN 🔄";
+
+
+    /* WIN SOUND */
+
+    winSound.currentTime = 0;
+
+    winSound.volume = 0.7;
+
+    winSound.play().catch(() => {});
+
+
+    const cps =
+        (clicks / 10).toFixed(2);
+
+    cpsText.textContent = cps;
+
+
+    /* BEST SCORE */
+
+    const oldBest =
+        Number(
+            localStorage.getItem(
+                "clickBest"
+            ) || 0
+        );
+
+
+    if (clicks > oldBest) {
+
+        localStorage.setItem(
+            "clickBest",
+            clicks
+        );
+
+        result.innerHTML =
+            "🏆 NEW RECORD! " +
+            clicks +
+            " clicks — " +
+            cps +
+            " CPS 🔥";
+
+    }
+
+    else {
+
+        result.innerHTML =
+            "🔥 You got " +
+            clicks +
+            " clicks — " +
+            cps +
+            " CPS";
+
+    }
+
+}
+
+
+/* =========================
+   CLICK BUTTON
+========================= */
+
+clickButton.addEventListener(
+    "click",
+    () => {
+
+        if (!running) return;
+
+
+        clicks++;
+
+        clicksText.textContent =
+            clicks;
+
+
+        /* CLICK SOUND */
+
+        clickSound.currentTime = 0;
+
+        clickSound.volume = 0.5;
+
+        clickSound.play().catch(() => {});
+
+    }
+);
+
+
+/* =========================
+   START BUTTON
+========================= */
+
+startButton.addEventListener(
+    "click",
+    startGame
+);
+
+</script>
+
+</body>
+</html>

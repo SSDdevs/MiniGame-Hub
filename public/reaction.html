@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Reaction Rush ⚡</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+
+    margin: 0;
+
+    min-height: 100vh;
+
+    font-family: Arial, sans-serif;
+
+    background: #08080c;
+
+    color: white;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    padding: 20px;
+
+}
+
+.game {
+
+    width: 100%;
+
+    max-width: 700px;
+
+    text-align: center;
+
+}
+
+a {
+
+    color: #c4b5fd;
+
+    text-decoration: none;
+
+}
+
+h1 {
+
+    font-size: 55px;
+
+    margin: 10px 0;
+
+}
+
+p {
+
+    color: #aaa;
+
+}
+
+#arena {
+
+    height: 420px;
+
+    border-radius: 30px;
+
+    background: #17171d;
+
+    border: 2px solid #292932;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    cursor: pointer;
+
+    user-select: none;
+
+    margin-top: 25px;
+
+    transition: .15s;
+
+}
+
+#message {
+
+    font-size: 30px;
+
+    font-weight: bold;
+
+}
+
+.waiting {
+
+    background: #3b1820 !important;
+
+}
+
+.go {
+
+    background: #16a34a !important;
+
+}
+
+#score {
+
+    font-size: 22px;
+
+    margin-top: 20px;
+
+}
+
+button {
+
+    border: 0;
+
+    border-radius: 14px;
+
+    padding: 14px 25px;
+
+    margin-top: 20px;
+
+    background: #7c3aed;
+
+    color: white;
+
+    font-weight: bold;
+
+    font-size: 16px;
+
+    cursor: pointer;
+
+    transition: .15s;
+
+}
+
+button:hover {
+
+    transform: translateY(-2px);
+
+}
+
+button:active {
+
+    transform: scale(.95);
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="game">
+
+
+<a href="/">
+    ← Back to MiniGame Hub
+</a>
+
+
+<h1>
+    ⚡ Reaction Rush
+</h1>
+
+
+<p>
+    Wait for GREEN, then click as fast as possible!
+</p>
+
+
+<div id="arena">
+
+    <div id="message">
+        Click START to begin
+    </div>
+
+</div>
+
+
+<div id="score">
+    Best: —
+</div>
+
+
+<button onclick="startGame()">
+    START GAME
+</button>
+
+
+</div>
+
+
+<!-- =========================
+     SOUNDS
+========================= -->
+
+<audio id="gameMusic" loop preload="auto">
+
+    <source
+        src="/sounds/menu.mp3"
+        type="audio/mpeg"
+    >
+
+</audio>
+
+
+<audio id="clickSound" preload="auto">
+
+    <source
+        src="/sounds/click.mp3"
+        type="audio/mpeg"
+    >
+
+</audio>
+
+
+<audio id="successSound" preload="auto">
+
+    <source
+        src="/sounds/success.mp3"
+        type="audio/mpeg"
+    >
+
+</audio>
+
+
+<audio id="winSound" preload="auto">
+
+    <source
+        src="/sounds/win.mp3"
+        type="audio/mpeg"
+    >
+
+</audio>
+
+
+<audio id="wrongSound" preload="auto">
+
+    <source
+        src="/sounds/wrong.mp3"
+        type="audio/mpeg"
+    >
+
+</audio>
+
+
+<script>
+
+
+/* =========================
+   ELEMENTS
+========================= */
+
+const arena =
+    document.getElementById("arena");
+
+const message =
+    document.getElementById("message");
+
+const scoreText =
+    document.getElementById("score");
+
+
+/* =========================
+   SOUNDS
+========================= */
+
+const gameMusic =
+    document.getElementById("gameMusic");
+
+const clickSound =
+    document.getElementById("clickSound");
+
+const hitSound =
+    document.getElementById("hitSound");
+
+const winSound =
+    document.getElementById("winSound");
+
+const wrongSound =
+    document.getElementById("wrongSound");
+
+
+/* =========================
+   MUSIC SETTING
+========================= */
+
+const musicOn =
+    localStorage.getItem("musicOn") === "true";
+
+
+/* =========================
+   GAME VARIABLES
+========================= */
+
+let startTime = 0;
+
+let timer = null;
+
+let state = "idle";
+
+
+/* =========================
+   BEST SCORE
+========================= */
+
+const best =
+    localStorage.getItem("reactionBest");
+
+
+if (best) {
+
+    scoreText.textContent =
+        "Best: " + best + " ms";
+
+}
+
+
+/* =========================
+   START GAME
+========================= */
+
+function startGame() {
+
+
+    /* START SOUND */
+
+    clickSound.currentTime = 0;
+
+    clickSound.volume = 0.35;
+
+    clickSound.play().catch(() => {});
+
+
+    /* MUSIC */
+
+    if (musicOn) {
+
+        gameMusic.volume = 0.08;
+
+        gameMusic.play().catch(() => {});
+
+    }
+
+
+    clearTimeout(timer);
+
+
+    state = "waiting";
+
+
+    arena.className = "waiting";
+
+
+    message.textContent =
+        "WAIT... DON'T CLICK! 😈";
+
+
+    const delay =
+        Math.floor(
+            Math.random() * 3000
+        ) + 2000;
+
+
+    timer = setTimeout(() => {
+
+
+        state = "go";
+
+
+        arena.className = "go";
+
+
+        message.textContent =
+            "CLICK!!! 🔥";
+
+
+        startTime =
+            performance.now();
+
+
+        /* GREEN / READY SOUND */
+
+        hitSound.currentTime = 0;
+
+        hitSound.volume = 0.5;
+
+        hitSound.play().catch(() => {});
+
+
+    }, delay);
+
+}
+
+
+/* =========================
+   ARENA CLICK
+========================= */
+
+arena.addEventListener(
+    "click",
+    () => {
+
+
+        /* IGNORE WHEN IDLE */
+
+        if (state === "idle") {
+
+            return;
+
+        }
+
+
+        /* =====================
+           TOO EARLY
+        ===================== */
+
+        if (state === "waiting") {
+
+
+            clearTimeout(timer);
+
+
+            state = "idle";
+
+
+            arena.className = "";
+
+
+            message.textContent =
+                "TOO EARLY! 😭";
+
+
+            /* WRONG SOUND */
+
+            wrongSound.currentTime = 0;
+
+            wrongSound.volume = 0.6;
+
+            wrongSound.play().catch(() => {});
+
+
+            return;
+
+        }
+
+
+        /* =====================
+           SUCCESSFUL REACTION
+        ===================== */
+
+        if (state === "go") {
+
+
+            const reaction =
+                Math.round(
+                    performance.now()
+                    - startTime
+                );
+
+
+            state = "idle";
+
+
+            arena.className = "";
+
+
+            message.textContent =
+                reaction + " ms! ⚡";
+
+
+            /* CLICK SOUND */
+
+            clickSound.currentTime = 0;
+
+            clickSound.volume = 0.35;
+
+            clickSound.play().catch(() => {});
+
+
+            /* HIT SOUND */
+
+            hitSound.currentTime = 0;
+
+            hitSound.volume = 0.5;
+
+            hitSound.play().catch(() => {});
+
+
+            const oldBest =
+                Number(
+                    localStorage.getItem(
+                        "reactionBest"
+                    ) || 0
+                );
+
+
+            /* =====================
+               NEW RECORD
+            ===================== */
+
+            if (
+                !oldBest ||
+                reaction < oldBest
+            ) {
+
+
+                localStorage.setItem(
+                    "reactionBest",
+                    reaction
+                );
+
+
+                scoreText.textContent =
+                    "🏆 NEW RECORD: "
+                    + reaction
+                    + " ms";
+
+
+                /* WIN SOUND */
+
+                setTimeout(() => {
+
+                    winSound.currentTime = 0;
+
+                    winSound.volume = 0.7;
+
+                    winSound.play().catch(() => {});
+
+                }, 100);
+
+
+            }
+
+
+            /* =====================
+               NORMAL RESULT
+            ===================== */
+
+            else {
+
+
+                scoreText.textContent =
+                    "Your time: "
+                    + reaction
+                    + " ms | Best: "
+                    + oldBest
+                    + " ms";
+
+            }
+
+        }
+
+    }
+
+);
+
+</script>
+
+
+</body>
+
+</html>

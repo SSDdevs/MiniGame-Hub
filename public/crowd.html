@@ -1,0 +1,1237 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Crowd</title>
+
+<style>
+*{box-sizing:border-box}
+
+html,body{
+    margin:0;
+    min-height:100%;
+    font-family:Arial,sans-serif;
+    color:white;
+    background:
+        radial-gradient(circle at 50% 20%,#222 0%,#090909 45%,#000 100%);
+}
+
+body{
+    min-height:100vh;
+    overflow-x:hidden;
+}
+
+button{
+    font:inherit;
+}
+
+#game{
+    min-height:100vh;
+    padding:18px;
+    position:relative;
+}
+
+.container{
+    width:min(1100px,100%);
+    margin:auto;
+}
+
+/* HEADER */
+
+header{
+    text-align:center;
+    padding:15px 10px 20px;
+}
+
+.logo{
+    display:inline-block;
+    padding:8px 14px;
+    border-radius:999px;
+    background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.1);
+    color:#aaa;
+    font-size:12px;
+    font-weight:bold;
+    letter-spacing:2px;
+}
+
+h1{
+    margin:18px 0 8px;
+    font-size:clamp(42px,8vw,78px);
+    letter-spacing:-4px;
+    line-height:.9;
+    text-transform:uppercase;
+}
+
+.title-glitch{
+    color:#eee;
+    text-shadow:
+        3px 0 #8b0000,
+        -3px 0 #333;
+}
+
+.subtitle{
+    color:#888;
+    margin:0;
+}
+
+/* DESCRIPTION */
+
+#intro{
+    max-width:700px;
+    margin:25px auto;
+    padding:28px;
+    border-radius:24px;
+    background:rgba(255,255,255,.045);
+    border:1px solid rgba(255,255,255,.1);
+    box-shadow:0 20px 70px rgba(0,0,0,.4);
+    text-align:center;
+}
+
+#intro h2{
+    margin-top:0;
+    font-size:28px;
+}
+
+.description{
+    color:#aaa;
+    line-height:1.7;
+}
+
+.rules{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+    margin:22px 0;
+}
+
+.rule{
+    padding:15px 10px;
+    border-radius:15px;
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,255,255,.07);
+}
+
+.rule strong{
+    display:block;
+    font-size:22px;
+    margin-bottom:5px;
+}
+
+.rule span{
+    color:#888;
+    font-size:12px;
+}
+
+.start-btn{
+    border:0;
+    padding:15px 32px;
+    border-radius:15px;
+    color:white;
+    background:linear-gradient(135deg,#8b0000,#3b0000);
+    cursor:pointer;
+    font-weight:900;
+    letter-spacing:1px;
+    box-shadow:0 10px 35px rgba(120,0,0,.25);
+    transition:.2s;
+}
+
+.start-btn:hover{
+    transform:translateY(-2px) scale(1.02);
+}
+
+/* HUD */
+
+#hud{
+    display:none;
+}
+
+.hud{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:10px;
+    margin-bottom:15px;
+}
+
+.stat{
+    padding:12px;
+    border-radius:15px;
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.08);
+    text-align:center;
+}
+
+.stat-label{
+    color:#777;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+}
+
+.stat-value{
+    font-size:21px;
+    font-weight:900;
+    margin-top:3px;
+}
+
+/* TIMER */
+
+.timer-wrap{
+    height:8px;
+    background:#191919;
+    border-radius:999px;
+    overflow:hidden;
+    margin-bottom:15px;
+}
+
+#timerBar{
+    height:100%;
+    width:100%;
+    background:linear-gradient(90deg,#4ade80,#facc15,#ef4444);
+    transition:width .1s linear;
+}
+
+/* INSTRUCTION */
+
+.instruction{
+    text-align:center;
+    margin:10px 0 15px;
+    color:#999;
+    font-size:14px;
+}
+
+.instruction strong{
+    color:#eee;
+}
+
+/* CROWD */
+
+#crowd{
+    position:relative;
+    display:grid;
+    grid-template-columns:repeat(6,1fr);
+    gap:10px;
+    min-height:500px;
+    padding:20px;
+    border-radius:25px;
+    background:
+        radial-gradient(circle at center,rgba(80,0,0,.1),transparent 65%),
+        rgba(0,0,0,.35);
+    border:1px solid rgba(255,255,255,.08);
+    overflow:hidden;
+}
+
+/* PERSON */
+
+.person{
+    position:relative;
+    height:145px;
+    border:0;
+    padding:0;
+    background:transparent;
+    cursor:pointer;
+    color:white;
+    transition:transform .15s;
+}
+
+.person:hover{
+    transform:scale(1.04);
+}
+
+.person-body{
+    position:absolute;
+    left:50%;
+    bottom:10px;
+    transform:translateX(-50%);
+    width:58px;
+    height:78px;
+    background:#252525;
+    border-radius:25px 25px 8px 8px;
+}
+
+.person-head{
+    position:absolute;
+    left:50%;
+    top:10px;
+    transform:translateX(-50%);
+    width:48px;
+    height:48px;
+    border-radius:50%;
+    background:#9a9a9a;
+    z-index:2;
+}
+
+.person-eye{
+    position:absolute;
+    top:25px;
+    width:5px;
+    height:5px;
+    background:#111;
+    border-radius:50%;
+    z-index:3;
+}
+
+.eye-left{left:calc(50% - 12px)}
+.eye-right{left:calc(50% + 7px)}
+
+.person-mouth{
+    position:absolute;
+    left:50%;
+    top:39px;
+    transform:translateX(-50%);
+    width:14px;
+    height:3px;
+    background:#222;
+    border-radius:50%;
+    z-index:3;
+}
+
+/* RANDOM CLOTHES */
+
+.clothes-1 .person-body{background:#252525}
+.clothes-2 .person-body{background:#343434}
+.clothes-3 .person-body{background:#1b2730}
+.clothes-4 .person-body{background:#30251d}
+.clothes-5 .person-body{background:#28212e}
+
+/* DIFFERENT BEHAVIORS */
+
+.person.look{
+    animation:look 1.2s infinite alternate ease-in-out;
+}
+
+@keyframes look{
+    from{transform:translateX(-5px)}
+    to{transform:translateX(8px)}
+}
+
+.person.shake{
+    animation:shake .25s infinite;
+}
+
+@keyframes shake{
+    0%,100%{transform:translateX(0)}
+    25%{transform:translateX(-5px)}
+    75%{transform:translateX(5px)}
+}
+
+.person.tall .person-head{
+    height:58px;
+}
+
+.person.tall .person-body{
+    height:88px;
+}
+
+.person.dark .person-head{
+    background:#292929;
+}
+
+.person.dark .person-body{
+    background:#080808;
+}
+
+.person.back .person-head{
+    background:#777;
+}
+
+.person.back .person-eye,
+.person.back .person-mouth{
+    display:none;
+}
+
+.person.fast{
+    animation:fastMove .55s infinite alternate;
+}
+
+@keyframes fastMove{
+    from{transform:translateY(-5px)}
+    to{transform:translateY(7px)}
+}
+
+.person.mouth .person-mouth{
+    width:19px;
+    height:9px;
+    background:#050505;
+}
+
+/* WRONG */
+
+.person.wrong{
+    animation:wrongFlash .3s;
+}
+
+@keyframes wrongFlash{
+    0%{filter:none}
+    50%{filter:brightness(2) sepia(1) hue-rotate(300deg)}
+    100%{filter:none}
+}
+
+/* CORRECT */
+
+.person.correct{
+    filter:drop-shadow(0 0 20px #ef4444);
+    transform:scale(1.12);
+}
+
+/* MESSAGE */
+
+#message{
+    text-align:center;
+    min-height:28px;
+    margin:12px;
+    font-weight:bold;
+    color:#888;
+}
+
+#message.good{
+    color:#4ade80;
+}
+
+#message.bad{
+    color:#ef4444;
+}
+
+/* GAME OVER */
+
+#gameOver{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.88);
+    backdrop-filter:blur(10px);
+    z-index:100;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+}
+
+.game-over-box{
+    width:min(500px,100%);
+    text-align:center;
+    padding:35px;
+    border-radius:25px;
+    background:#111;
+    border:1px solid rgba(255,255,255,.12);
+    box-shadow:0 30px 100px rgba(0,0,0,.7);
+}
+
+.game-over-box h2{
+    font-size:48px;
+    margin:0 0 10px;
+    color:#ef4444;
+}
+
+.final-score{
+    font-size:55px;
+    font-weight:900;
+    margin:15px 0;
+}
+
+.final-info{
+    color:#888;
+    line-height:1.7;
+}
+
+.restart{
+    margin-top:20px;
+    padding:14px 28px;
+    border:0;
+    border-radius:14px;
+    background:#8b0000;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+/* VIGNETTE */
+
+#vignette{
+    pointer-events:none;
+    position:fixed;
+    inset:0;
+    z-index:20;
+    box-shadow:inset 0 0 180px rgba(0,0,0,.75);
+}
+
+/* FLASH */
+
+#flash{
+    position:fixed;
+    inset:0;
+    background:#fff;
+    opacity:0;
+    pointer-events:none;
+    z-index:200;
+}
+
+#flash.active{
+    animation:flash .25s;
+}
+
+@keyframes flash{
+    0%{opacity:.7}
+    100%{opacity:0}
+}
+
+/* MOBILE */
+
+@media(max-width:800px){
+    .hud{
+        grid-template-columns:repeat(3,1fr);
+    }
+
+    #crowd{
+        grid-template-columns:repeat(5,1fr);
+        padding:10px;
+    }
+
+    .person{
+        height:125px;
+        transform:scale(.85);
+    }
+}
+
+@media(max-width:550px){
+    .rules{
+        grid-template-columns:1fr;
+    }
+
+    #crowd{
+        grid-template-columns:repeat(4,1fr);
+    }
+
+    .person{
+        transform:scale(.75);
+        margin:-8px;
+    }
+
+    .hud{
+        grid-template-columns:repeat(2,1fr);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+<div class="container">
+
+<header>
+    <div class="logo">HORROR MINI GAME</div>
+    <h1><span class="title-glitch">THE CROWD</span></h1>
+    <p class="subtitle">Everyone looks normal. One of them isn't.</p>
+</header>
+
+<!-- INTRO -->
+
+<section id="intro">
+
+    <h2>🧍 THE CROWD</h2>
+
+    <p class="description">
+        30 people are standing in front of you.
+        They all look almost identical.
+        But one person is behaving differently.
+        Find them before time runs out.
+    </p>
+
+    <div class="rules">
+
+        <div class="rule">
+            <strong>👁️</strong>
+            <span>Watch carefully</span>
+        </div>
+
+        <div class="rule">
+            <strong>⏱️</strong>
+            <span>Time gets shorter</span>
+        </div>
+
+        <div class="rule">
+            <strong>💀</strong>
+            <span>3 mistakes = game over</span>
+        </div>
+
+    </div>
+
+    <p class="description">
+        The higher you go, the stranger the crowd becomes.
+        Some people may move, turn around, shake, become darker,
+        or do things nobody else does.
+    </p>
+
+    <button class="start-btn" onclick="startGame()">
+        ▶ START THE CROWD
+    </button>
+
+</section>
+
+<!-- HUD -->
+
+<section id="hud">
+
+    <div class="hud">
+
+        <div class="stat">
+            <div class="stat-label">Level</div>
+            <div class="stat-value" id="level">1</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-label">Score</div>
+            <div class="stat-value" id="score">0</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-label">Combo</div>
+            <div class="stat-value" id="combo">0</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-label">Lives</div>
+            <div class="stat-value" id="lives">❤️❤️❤️</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-label">Best</div>
+            <div class="stat-value" id="best">0</div>
+        </div>
+
+    </div>
+
+    <div class="timer-wrap">
+        <div id="timerBar"></div>
+    </div>
+
+    <div class="instruction">
+        Find the <strong>ONE person behaving differently.</strong>
+    </div>
+
+    <div id="message"></div>
+
+    <div id="crowd"></div>
+
+</section>
+
+</div>
+</div>
+
+<div id="vignette"></div>
+<div id="flash"></div>
+
+<!-- GAME OVER -->
+
+<div id="gameOver">
+
+    <div class="game-over-box">
+
+        <h2>CAUGHT</h2>
+
+        <p class="final-info">
+            The crowd noticed you.
+        </p>
+
+        <div class="final-score" id="finalScore">
+            0
+        </div>
+
+        <p class="final-info" id="finalDetails"></p>
+
+        <button class="restart" onclick="startGame()">
+            🔄 TRY AGAIN
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+/* =====================================================
+   GAME VARIABLES
+===================================================== */
+
+const CROWD_SIZE = 30;
+
+let level = 1;
+let score = 0;
+let combo = 0;
+let lives = 3;
+
+let targetIndex = -1;
+let targetBehavior = "";
+
+let timer = null;
+let timeLeft = 0;
+let maxTime = 0;
+
+let gameRunning = false;
+
+let bestScore =
+    Number(localStorage.getItem("crowdBest") || 0);
+
+document.getElementById("best").textContent = bestScore;
+
+
+/* =====================================================
+   AUDIO
+===================================================== */
+
+let audioCtx = null;
+let musicInterval = null;
+
+function getAudio(){
+
+    if(!audioCtx){
+
+        audioCtx =
+            new (window.AudioContext ||
+            window.webkitAudioContext)();
+
+    }
+
+    if(audioCtx.state === "suspended"){
+        audioCtx.resume();
+    }
+
+    return audioCtx;
+}
+
+
+function sound(
+    frequency,
+    duration = .12,
+    type = "sine",
+    volume = .08
+){
+
+    try{
+
+        const ctx = getAudio();
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.value = frequency;
+
+        gain.gain.setValueAtTime(
+            volume,
+            ctx.currentTime
+        );
+
+        gain.gain.exponentialRampToValueAtTime(
+            .001,
+            ctx.currentTime + duration
+        );
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start();
+
+        osc.stop(
+            ctx.currentTime + duration
+        );
+
+    }catch(e){}
+
+}
+
+
+function successSound(){
+
+    sound(500,.08,"sine",.08);
+
+    setTimeout(
+        () => sound(700,.1,"sine",.08),
+        80
+    );
+
+    setTimeout(
+        () => sound(1000,.16,"sine",.09),
+        160
+    );
+
+}
+
+
+function wrongSound(){
+
+    sound(110,.25,"sawtooth",.12);
+
+    setTimeout(
+        () => sound(70,.3,"sawtooth",.08),
+        80
+    );
+
+}
+
+
+function startHorrorMusic(){
+
+    stopHorrorMusic();
+
+    try{
+
+        const ctx = getAudio();
+
+        musicInterval = setInterval(() => {
+
+            if(!gameRunning) return;
+
+            const base =
+                55 + Math.random()*25;
+
+            sound(
+                base,
+                1.4,
+                "sine",
+                .018
+            );
+
+        },1300);
+
+    }catch(e){}
+
+}
+
+
+function stopHorrorMusic(){
+
+    if(musicInterval){
+
+        clearInterval(musicInterval);
+
+        musicInterval = null;
+
+    }
+
+}
+
+
+/* =====================================================
+   START
+===================================================== */
+
+function startGame(){
+
+    getAudio();
+
+    document.getElementById("intro").style.display="none";
+    document.getElementById("hud").style.display="block";
+    document.getElementById("gameOver").style.display="none";
+
+    level=1;
+    score=0;
+    combo=0;
+    lives=3;
+
+    gameRunning=true;
+
+    updateHUD();
+
+    startHorrorMusic();
+
+    createLevel();
+
+}
+
+
+/* =====================================================
+   CREATE LEVEL
+===================================================== */
+
+function createLevel(){
+
+    if(!gameRunning) return;
+
+    clearInterval(timer);
+
+    document.getElementById("message").textContent="";
+
+    const crowd =
+        document.getElementById("crowd");
+
+    crowd.innerHTML="";
+
+    targetIndex =
+        Math.floor(
+            Math.random()*CROWD_SIZE
+        );
+
+    targetBehavior =
+        chooseBehavior();
+
+    for(let i=0;i<CROWD_SIZE;i++){
+
+        const person =
+            document.createElement("button");
+
+        person.className =
+            "person clothes-" +
+            (1+Math.floor(Math.random()*5));
+
+        person.dataset.index=i;
+
+        person.innerHTML = `
+
+            <div class="person-body"></div>
+
+            <div class="person-head"></div>
+
+            <div class="person-eye eye-left"></div>
+            <div class="person-eye eye-right"></div>
+
+            <div class="person-mouth"></div>
+
+        `;
+
+        if(i === targetIndex){
+
+            applyBehavior(
+                person,
+                targetBehavior
+            );
+
+        }
+
+        person.addEventListener(
+            "click",
+            () => clickPerson(i,person)
+        );
+
+        crowd.appendChild(person);
+
+    }
+
+    maxTime =
+        Math.max(
+            2.5,
+            7.5 - (level-1)*.22
+        );
+
+    timeLeft=maxTime;
+
+    updateTimer();
+
+    timer =
+        setInterval(() => {
+
+            timeLeft -= .1;
+
+            updateTimer();
+
+            if(timeLeft <= 0){
+
+                clearInterval(timer);
+
+                timeOut();
+
+            }
+
+        },100);
+
+}
+
+
+/* =====================================================
+   BEHAVIORS
+===================================================== */
+
+function chooseBehavior(){
+
+    const behaviors = [
+        "look",
+        "shake",
+        "tall",
+        "dark",
+        "back",
+        "fast",
+        "mouth"
+    ];
+
+    return behaviors[
+        Math.floor(
+            Math.random()*behaviors.length
+        )
+    ];
+
+}
+
+
+function applyBehavior(person,behavior){
+
+    person.classList.add(behavior);
+
+}
+
+
+/* =====================================================
+   CLICK PERSON
+===================================================== */
+
+function clickPerson(index,person){
+
+    if(!gameRunning) return;
+
+    if(index === targetIndex){
+
+        clearInterval(timer);
+
+        person.classList.add("correct");
+
+        combo++;
+
+        const gained =
+            100 +
+            level*25 +
+            combo*10;
+
+        score += gained;
+
+        document.getElementById("message").textContent =
+            "✓ You found them! +" + gained;
+
+        document.getElementById("message").className="good";
+
+        successSound();
+
+        flashScreen();
+
+        updateHUD();
+
+        setTimeout(() => {
+
+            level++;
+
+            updateHUD();
+
+            createLevel();
+
+        },700);
+
+    }else{
+
+        lives--;
+
+        combo=0;
+
+        person.classList.add("wrong");
+
+        document.getElementById("message").textContent =
+            "✕ Wrong person.";
+
+        document.getElementById("message").className="bad";
+
+        wrongSound();
+
+        flashScreen();
+
+        updateHUD();
+
+        if(lives <= 0){
+
+            endGame();
+
+        }
+
+    }
+
+}
+
+
+/* =====================================================
+   TIME OUT
+===================================================== */
+
+function timeOut(){
+
+    if(!gameRunning) return;
+
+    lives--;
+
+    combo=0;
+
+    wrongSound();
+
+    document.getElementById("message").textContent =
+        "⌛ Too slow. They disappeared.";
+
+    document.getElementById("message").className="bad";
+
+    updateHUD();
+
+    if(lives <= 0){
+
+        endGame();
+
+        return;
+
+    }
+
+    setTimeout(
+        createLevel,
+        700
+    );
+
+}
+
+
+/* =====================================================
+   TIMER
+===================================================== */
+
+function updateTimer(){
+
+    const percent =
+        Math.max(
+            0,
+            timeLeft/maxTime*100
+        );
+
+    document.getElementById(
+        "timerBar"
+    ).style.width =
+        percent+"%";
+
+}
+
+
+/* =====================================================
+   HUD
+===================================================== */
+
+function updateHUD(){
+
+    document.getElementById("level").textContent =
+        level;
+
+    document.getElementById("score").textContent =
+        score;
+
+    document.getElementById("combo").textContent =
+        combo;
+
+    document.getElementById("lives").textContent =
+        "❤️".repeat(Math.max(0,lives));
+
+    document.getElementById("best").textContent =
+        Math.max(bestScore,score);
+
+}
+
+
+/* =====================================================
+   GAME OVER
+===================================================== */
+
+function endGame(){
+
+    gameRunning=false;
+
+    clearInterval(timer);
+
+    stopHorrorMusic();
+
+    if(score > bestScore){
+
+        bestScore=score;
+
+        localStorage.setItem(
+            "crowdBest",
+            bestScore
+        );
+
+    }
+
+    document.getElementById(
+        "finalScore"
+    ).textContent =
+        score;
+
+    document.getElementById(
+        "finalDetails"
+    ).innerHTML =
+        "You reached <strong>Level "+
+        level+
+        "</strong>.<br>"+
+        "Best score: <strong>"+
+        bestScore+
+        "</strong>";
+
+    document.getElementById(
+        "gameOver"
+    ).style.display="flex";
+
+    updateHUD();
+
+}
+
+
+/* =====================================================
+   FLASH
+===================================================== */
+
+function flashScreen(){
+
+    const flash =
+        document.getElementById("flash");
+
+    flash.classList.remove("active");
+
+    void flash.offsetWidth;
+
+    flash.classList.add("active");
+
+}
+
+
+/* =====================================================
+   KEYBOARD
+===================================================== */
+
+document.addEventListener(
+    "keydown",
+    event => {
+
+        if(
+            event.code === "Space" &&
+            !gameRunning
+        ){
+
+            startGame();
+
+        }
+
+    }
+);
+
+
+/* =====================================================
+   VISIBILITY
+===================================================== */
+
+document.addEventListener(
+    "visibilitychange",
+    () => {
+
+        if(document.hidden && gameRunning){
+
+            clearInterval(timer);
+
+        }
+
+    }
+);
+
+</script>
+
+</body>
+</html>
+```

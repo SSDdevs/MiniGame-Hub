@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Guess The Number 🔢</title>
+
+<style>
+
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    min-height:100vh;
+
+    font-family:Arial,sans-serif;
+    color:white;
+
+    background:
+        radial-gradient(circle at top,#164e63,transparent 40%),
+        #08080c;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    padding:20px;
+
+    overflow-x:hidden;
+
+    transition:.2s;
+}
+
+/* =========================
+   SCREEN EFFECTS
+========================= */
+
+body.correct-flash{
+    animation:correctFlash .4s;
+}
+
+body.wrong-flash{
+    animation:wrongFlash .3s;
+}
+
+body.win-flash{
+    animation:winFlash .7s;
+}
+
+body.lose-flash{
+    animation:loseFlash .7s;
+}
+
+@keyframes correctFlash{
+
+    0%{
+        background-color:#064e3b;
+    }
+
+    100%{
+        background-color:transparent;
+    }
+}
+
+@keyframes wrongFlash{
+
+    0%{
+        background-color:#7f1d1d;
+    }
+
+    100%{
+        background-color:transparent;
+    }
+}
+
+@keyframes winFlash{
+
+    0%{
+        background-color:#064e3b;
+    }
+
+    50%{
+        background-color:#164e63;
+    }
+
+    100%{
+        background-color:transparent;
+    }
+}
+
+@keyframes loseFlash{
+
+    0%{
+        background-color:#7f1d1d;
+    }
+
+    50%{
+        background-color:#111827;
+    }
+
+    100%{
+        background-color:transparent;
+    }
+}
+
+/* =========================
+   SOUND BUTTON
+========================= */
+
+.sound{
+    position:fixed;
+
+    top:20px;
+    right:20px;
+
+    width:50px;
+    height:50px;
+
+    border:1px solid rgba(255,255,255,.15);
+    border-radius:50%;
+
+    background:rgba(255,255,255,.1);
+    color:white;
+
+    font-size:21px;
+
+    cursor:pointer;
+
+    backdrop-filter:blur(15px);
+
+    z-index:9999;
+
+    transition:.2s;
+}
+
+.sound:hover{
+    transform:scale(1.1);
+    background:rgba(255,255,255,.2);
+}
+
+/* =========================
+   GAME
+========================= */
+
+.game{
+    width:100%;
+    max-width:650px;
+    text-align:center;
+}
+
+.back{
+    color:#67e8f9;
+    text-decoration:none;
+    font-weight:bold;
+}
+
+h1{
+    font-size:55px;
+    margin:15px 0 5px;
+}
+
+.subtitle{
+    color:#aaa;
+    font-size:17px;
+}
+
+/* =========================
+   CARD
+========================= */
+
+.card{
+    margin-top:30px;
+
+    padding:35px;
+
+    border-radius:30px;
+
+    background:rgba(255,255,255,.07);
+
+    border:1px solid rgba(255,255,255,.1);
+
+    backdrop-filter:blur(15px);
+
+    box-shadow:
+        0 20px 60px rgba(0,0,0,.25);
+}
+
+/* =========================
+   INPUT
+========================= */
+
+.input-wrap{
+    position:relative;
+}
+
+input{
+    width:100%;
+
+    padding:18px;
+
+    border-radius:15px;
+
+    border:2px solid #333;
+
+    background:#111116;
+
+    color:white;
+
+    font-size:25px;
+
+    text-align:center;
+
+    outline:none;
+
+    transition:.2s;
+}
+
+input:focus{
+    border-color:#22d3ee;
+
+    box-shadow:
+        0 0 25px rgba(34,211,238,.2);
+
+    transform:scale(1.02);
+}
+
+input.shake{
+    animation:shake .35s;
+}
+
+@keyframes shake{
+
+    0%{
+        transform:translateX(0);
+    }
+
+    20%{
+        transform:translateX(-8px);
+    }
+
+    40%{
+        transform:translateX(8px);
+    }
+
+    60%{
+        transform:translateX(-6px);
+    }
+
+    80%{
+        transform:translateX(6px);
+    }
+
+    100%{
+        transform:translateX(0);
+    }
+}
+
+/* =========================
+   BUTTON
+========================= */
+
+.guess-button{
+    width:100%;
+
+    margin-top:15px;
+
+    padding:16px;
+
+    border:0;
+
+    border-radius:15px;
+
+    background:
+        linear-gradient(
+            100deg,
+            #0891b2,
+            #2563eb
+        );
+
+    color:white;
+
+    font-size:17px;
+
+    font-weight:bold;
+
+    cursor:pointer;
+
+    transition:.15s;
+
+    box-shadow:
+        0 10px 30px rgba(8,145,178,.2);
+}
+
+.guess-button:hover{
+    transform:translateY(-2px);
+
+    box-shadow:
+        0 15px 35px rgba(8,145,178,.35);
+}
+
+.guess-button:active{
+    transform:scale(.96);
+}
+
+/* =========================
+   MESSAGE
+========================= */
+
+#message{
+    min-height:55px;
+
+    margin:20px 0;
+
+    font-size:20px;
+
+    font-weight:bold;
+
+    line-height:1.5;
+
+    transition:.2s;
+}
+
+.message-good{
+    color:#4ade80;
+
+    transform:scale(1.05);
+}
+
+.message-low{
+    color:#38bdf8;
+}
+
+.message-high{
+    color:#fbbf24;
+}
+
+.message-bad{
+    color:#f87171;
+}
+
+/* =========================
+   NUMBER HINT
+========================= */
+
+.hint{
+    min-height:25px;
+
+    color:#777;
+
+    font-size:14px;
+
+    margin-top:-5px;
+}
+
+/* =========================
+   STATS
+========================= */
+
+.stats{
+    display:flex;
+
+    justify-content:center;
+
+    gap:15px;
+
+    margin-top:20px;
+
+    flex-wrap:wrap;
+}
+
+.stat{
+    min-width:120px;
+
+    padding:12px 20px;
+
+    border-radius:15px;
+
+    background:rgba(255,255,255,.06);
+
+    color:#aaa;
+
+    border:1px solid rgba(255,255,255,.08);
+}
+
+.stat span{
+    color:#67e8f9;
+
+    font-weight:bold;
+
+    font-size:18px;
+}
+
+/* =========================
+   BEST SCORE
+========================= */
+
+.best-score{
+    margin-top:18px;
+
+    color:#888;
+
+    font-size:14px;
+}
+
+.best-score strong{
+    color:#67e8f9;
+}
+
+/* =========================
+   RESTART
+========================= */
+
+#restart{
+    display:none;
+
+    width:100%;
+
+    margin-top:15px;
+
+    background:
+        linear-gradient(
+            100deg,
+            #7c3aed,
+            #ec4899
+        );
+}
+
+/* =========================
+   NUMBER DISPLAY
+========================= */
+
+.number-display{
+    height:0;
+
+    opacity:0;
+
+    overflow:hidden;
+
+    font-size:55px;
+
+    font-weight:900;
+
+    color:#67e8f9;
+
+    transition:.3s;
+}
+
+.number-display.show{
+    height:70px;
+
+    opacity:1;
+
+    margin-bottom:10px;
+
+    text-shadow:
+        0 0 30px rgba(34,211,238,.5);
+}
+
+/* =========================
+   MOBILE
+========================= */
+
+@media(max-width:600px){
+
+    h1{
+        font-size:42px;
+    }
+
+    .card{
+        padding:22px;
+    }
+
+    .sound{
+        top:12px;
+        right:12px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- SOUND -->
+
+<button
+    id="soundButton"
+    class="sound"
+    onclick="toggleSound()"
+>
+    🔊
+</button>
+
+
+<div class="game">
+
+<a class="back" href="/">
+    ← Back to MiniGame Hub
+</a>
+
+<h1>🔢 Guess The Number</h1>
+
+<p class="subtitle">
+    I'm thinking of a number between 1 and 100...
+</p>
+
+
+<div class="card">
+
+    <div
+        id="numberDisplay"
+        class="number-display"
+    ></div>
+
+
+    <div class="input-wrap">
+
+        <input
+            id="guess"
+            type="number"
+            min="1"
+            max="100"
+            placeholder="Your guess"
+            autocomplete="off"
+        >
+
+    </div>
+
+
+    <button
+        class="guess-button"
+        onclick="makeGuess()"
+    >
+        GUESS 🎯
+    </button>
+
+
+    <div
+        id="message"
+    >
+        You have 10 attempts.
+    </div>
+
+
+    <div
+        id="hint"
+        class="hint"
+    >
+        Good luck 👀
+    </div>
+
+
+    <div class="stats">
+
+        <div class="stat">
+            Attempts:
+            <span id="attempts">
+                0
+            </span>/10
+        </div>
+
+        <div class="stat">
+            Best:
+            <span id="best">
+                0
+            </span>
+        </div>
+
+    </div>
+
+
+    <div class="best-score">
+        🏆 Highest Score:
+        <strong id="bestScore">
+            0
+        </strong>
+    </div>
+
+
+    <button
+        id="restart"
+        class="guess-button"
+        onclick="newGame()"
+    >
+        PLAY AGAIN 🔄
+    </button>
+
+</div>
+
+</div>
+
+
+<script>
+
+/* =========================
+   GAME VARIABLES
+========================= */
+
+let secret;
+
+let attempts;
+
+let gameOver;
+
+let soundEnabled = true;
+
+let audioContext = null;
+
+let musicGain = null;
+
+let musicTimer = null;
+
+
+/* =========================
+   LOCAL STORAGE
+========================= */
+
+let bestScore =
+    Number(
+        localStorage.getItem(
+            "guessBest"
+        ) || 0
+    );
+
+document.getElementById(
+    "best"
+).textContent = bestScore;
+
+document.getElementById(
+    "bestScore"
+).textContent = bestScore;
+
+
+/* =========================
+   ELEMENTS
+========================= */
+
+const guessInput =
+    document.getElementById(
+        "guess"
+    );
+
+const message =
+    document.getElementById(
+        "message"
+    );
+
+const attemptsText =
+    document.getElementById(
+        "attempts"
+    );
+
+const restart =
+    document.getElementById(
+        "restart"
+    );
+
+const hint =
+    document.getElementById(
+        "hint"
+    );
+
+const numberDisplay =
+    document.getElementById(
+        "numberDisplay"
+    );
+
+
+/* =========================
+   AUDIO
+========================= */
+
+function initAudio(){
+
+    if(audioContext) return;
+
+    audioContext =
+        new (
+            window.AudioContext ||
+            window.webkitAudioContext
+        )();
+
+    musicGain =
+        audioContext.createGain();
+
+    musicGain.gain.value =
+        0.025;
+
+    musicGain.connect(
+        audioContext.destination
+    );
+}
+
+
+function playTone(
+    frequency,
+    duration,
+    type="sine",
+    volume=.08
+){
+
+    if(!soundEnabled) return;
+
+    initAudio();
+
+    const oscillator =
+        audioContext.createOscillator();
+
+    const gain =
+        audioContext.createGain();
+
+    oscillator.type =
+        type;
+
+    oscillator.frequency.value =
+        frequency;
+
+    gain.gain.setValueAtTime(
+        volume,
+        audioContext.currentTime
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        audioContext.currentTime +
+        duration
+    );
+
+    oscillator.connect(gain);
+
+    gain.connect(
+        audioContext.destination
+    );
+
+    oscillator.start();
+
+    oscillator.stop(
+        audioContext.currentTime +
+        duration
+    );
+}
+
+
+/* =========================
+   SOUND EFFECTS
+========================= */
+
+function guessSound(){
+
+    playTone(
+        500,
+        .07,
+        "square",
+        .05
+    );
+}
+
+
+function lowSound(){
+
+    playTone(
+        350,
+        .12,
+        "sine",
+        .06
+    );
+
+    setTimeout(() => {
+
+        playTone(
+            450,
+            .12,
+            "sine",
+            .05
+        );
+
+    },100);
+}
+
+
+function highSound(){
+
+    playTone(
+        700,
+        .12,
+        "sine",
+        .06
+    );
+
+    setTimeout(() => {
+
+        playTone(
+            550,
+            .12,
+            "sine",
+            .05
+        );
+
+    },100);
+}
+
+
+function winSound(){
+
+    playTone(
+        600,
+        .1,
+        "sine",
+        .08
+    );
+
+    setTimeout(() => {
+
+        playTone(
+            800,
+            .1,
+            "sine",
+            .08
+        );
+
+    },100);
+
+    setTimeout(() => {
+
+        playTone(
+            1100,
+            .2,
+            "sine",
+            .1
+        );
+
+    },200);
+}
+
+
+function loseSound(){
+
+    playTone(
+        350,
+        .15,
+        "sawtooth",
+        .07
+    );
+
+    setTimeout(() => {
+
+        playTone(
+            220,
+            .18,
+            "sawtooth",
+            .07
+        );
+
+    },130);
+
+    setTimeout(() => {
+
+        playTone(
+            120,
+            .3,
+            "sawtooth",
+            .06
+        );
+
+    },280);
+}
+
+
+/* =========================
+   BACKGROUND MUSIC
+========================= */
+
+function musicBeat(){
+
+    if(
+        !soundEnabled ||
+        gameOver
+    ){
+        return;
+    }
+
+    const notes = [
+        130.81,
+        164.81,
+        196,
+        164.81
+    ];
+
+    const note =
+        notes[
+            Math.floor(
+                Math.random() *
+                notes.length
+            )
+        ];
+
+    playMusicTone(note);
+}
+
+
+function playMusicTone(
+    frequency
+){
+
+    if(!soundEnabled) return;
+
+    initAudio();
+
+    const oscillator =
+        audioContext.createOscillator();
+
+    const gain =
+        audioContext.createGain();
+
+    oscillator.type =
+        "sine";
+
+    oscillator.frequency.value =
+        frequency;
+
+    gain.gain.setValueAtTime(
+        .018,
+        audioContext.currentTime
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+        .001,
+        audioContext.currentTime +
+        .5
+    );
+
+    oscillator.connect(gain);
+
+    gain.connect(
+        musicGain
+    );
+
+    oscillator.start();
+
+    oscillator.stop(
+        audioContext.currentTime +
+        .5
+    );
+}
+
+
+function startMusic(){
+
+    stopMusic();
+
+    if(!soundEnabled) return;
+
+    musicBeat();
+
+    musicTimer =
+        setInterval(
+            musicBeat,
+            600
+        );
+}
+
+
+function stopMusic(){
+
+    if(musicTimer){
+
+        clearInterval(
+            musicTimer
+        );
+
+        musicTimer = null;
+    }
+}
+
+
+/* =========================
+   SOUND TOGGLE
+========================= */
+
+function toggleSound(){
+
+    soundEnabled =
+        !soundEnabled;
+
+    const button =
+        document.getElementById(
+            "soundButton"
+        );
+
+    if(soundEnabled){
+
+        button.textContent =
+            "🔊";
+
+        initAudio();
+
+        if(!gameOver){
+            startMusic();
+        }
+
+    }else{
+
+        button.textContent =
+            "🔇";
+
+        stopMusic();
+    }
+}
+
+
+/* =========================
+   NEW GAME
+========================= */
+
+function newGame(){
+
+    initAudio();
+
+    if(
+        audioContext &&
+        audioContext.state ===
+        "suspended"
+    ){
+
+        audioContext.resume();
+    }
+
+    secret =
+        Math.floor(
+            Math.random() * 100
+        ) + 1;
+
+    attempts = 0;
+
+    gameOver = false;
+
+    attemptsText.textContent =
+        "0";
+
+    message.textContent =
+        "You have 10 attempts.";
+
+    message.className = "";
+
+    hint.textContent =
+        "Good luck 👀";
+
+    guessInput.value = "";
+
+    guessInput.disabled =
+        false;
+
+    restart.style.display =
+        "none";
+
+    numberDisplay.classList.remove(
+        "show"
+    );
+
+    numberDisplay.textContent =
+        "";
+
+    startMusic();
+
+    guessInput.focus();
+}
+
+
+/* =========================
+   GUESS
+========================= */
+
+function makeGuess(){
+
+    if(gameOver) return;
+
+    initAudio();
+
+    if(
+        audioContext &&
+        audioContext.state ===
+        "suspended"
+    ){
+
+        audioContext.resume();
+    }
+
+    const guess =
+        Number(
+            guessInput.value
+        );
+
+
+    /* INVALID */
+
+    if(
+        !guess ||
+        guess < 1 ||
+        guess > 100
+    ){
+
+        message.textContent =
+            "Enter a number between 1 and 100 😭";
+
+        message.className =
+            "message-bad";
+
+        guessInput.classList.remove(
+            "shake"
+        );
+
+        void guessInput.offsetWidth;
+
+        guessInput.classList.add(
+            "shake"
+        );
+
+        wrongSound();
+
+        return;
+    }
+
+
+    attempts++;
+
+    attemptsText.textContent =
+        attempts;
+
+    guessSound();
+
+
+    /* CORRECT */
+
+    if(guess === secret){
+
+        const score =
+            Math.max(
+                1000 -
+                ((attempts - 1) * 100),
+                100
+            );
+
+        message.innerHTML =
+            "🏆 CORRECT! The number was " +
+            secret +
+            "!<br>Score: " +
+            score;
+
+        message.className =
+            "message-good";
+
+        hint.textContent =
+            "🎉 Perfect guess!";
+
+        numberDisplay.textContent =
+            secret;
+
+        numberDisplay.classList.add(
+            "show"
+        );
+
+        document.body.classList.add(
+            "win-flash"
+        );
+
+        setTimeout(() => {
+
+            document.body.classList.remove(
+                "win-flash"
+            );
+
+        },700);
+
+        winSound();
+
+        endGame();
+
+        return;
+    }
+
+
+    /* TOO MANY ATTEMPTS */
+
+    if(attempts >= 10){
+
+        message.innerHTML =
+            "💀 GAME OVER!<br>" +
+            "The number was " +
+            secret;
+
+        message.className =
+            "message-bad";
+
+        hint.textContent =
+            "Better luck next time 😭";
+
+        numberDisplay.textContent =
+            secret;
+
+        numberDisplay.classList.add(
+            "show"
+        );
+
+        document.body.classList.add(
+            "lose-flash"
+        );
+
+        setTimeout(() => {
+
+            document.body.classList.remove(
+                "lose-flash"
+            );
+
+        },700);
+
+        loseSound();
+
+        endGame();
+
+        return;
+    }
+
+
+    /* TOO LOW */
+
+    if(guess < secret){
+
+        message.textContent =
+            "📈 Too low! Try higher.";
+
+        message.className =
+            "message-low";
+
+        lowSound();
+
+        document.body.classList.add(
+            "correct-flash"
+        );
+
+        setTimeout(() => {
+
+            document.body.classList.remove(
+                "correct-flash"
+            );
+
+        },400);
+
+    }
+
+
+    /* TOO HIGH */
+
+    else{
+
+        message.textContent =
+            "📉 Too high! Try lower.";
+
+        message.className =
+            "message-high";
+
+        highSound();
+
+        document.body.classList.add(
+            "wrong-flash"
+        );
+
+        setTimeout(() => {
+
+            document.body.classList.remove(
+                "wrong-flash"
+            );
+
+        },300);
+    }
+
+
+    /* DISTANCE HINT */
+
+    const difference =
+        Math.abs(
+            guess - secret
+        );
+
+    if(difference <= 5){
+
+        hint.textContent =
+            "🔥 VERY CLOSE!";
+
+    }else if(difference <= 15){
+
+        hint.textContent =
+            "👀 Getting warmer...";
+
+    }else if(difference <= 30){
+
+        hint.textContent =
+            "🌡️ You're getting there...";
+
+    }else{
+
+        hint.textContent =
+            "❄️ You're far away...";
+    }
+
+
+    guessInput.value = "";
+
+    guessInput.focus();
+}
+
+
+/* =========================
+   END GAME
+========================= */
+
+function endGame(){
+
+    gameOver = true;
+
+    guessInput.disabled =
+        true;
+
+    restart.style.display =
+        "block";
+
+    stopMusic();
+
+    if(
+        attempts <= 10 &&
+        message.className ===
+        "message-good"
+    ){
+
+        const currentBest =
+            Number(
+                localStorage.getItem(
+                    "guessBest"
+                ) || 0
+            );
+
+        const score =
+            Math.max(
+                1000 -
+                ((attempts - 1) * 100),
+                100
+            );
+
+        if(score > currentBest){
+
+            bestScore = score;
+
+            localStorage.setItem(
+                "guessBest",
+                score
+            );
+
+            document.getElementById(
+                "best"
+            ).textContent = score;
+
+            document.getElementById(
+                "bestScore"
+            ).textContent = score;
+
+            hint.textContent =
+                "🏆 NEW HIGH SCORE!";
+        }
+    }
+}
+
+
+/* =========================
+   ENTER KEY
+========================= */
+
+guessInput.addEventListener(
+    "keydown",
+    event => {
+
+        if(
+            event.key === "Enter"
+        ){
+
+            makeGuess();
+        }
+
+    }
+);
+
+
+/* =========================
+   START
+========================= */
+
+newGame();
+
+</script>
+
+</body>
+</html>

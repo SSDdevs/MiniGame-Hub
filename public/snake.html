@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Snake 🐍</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+
+    font-family: Arial, sans-serif;
+
+    color: white;
+
+    background:
+        radial-gradient(circle at top, #14532d, transparent 40%),
+        #07070b;
+
+    padding: 20px;
+}
+
+.game {
+    max-width: 650px;
+    margin: auto;
+    text-align: center;
+}
+
+h1 {
+    font-size: 52px;
+    margin: 10px 0;
+}
+
+.subtitle {
+    color: #aaa;
+    margin-bottom: 25px;
+}
+
+.stats {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.stat {
+    flex: 1;
+    padding: 13px;
+
+    border-radius: 15px;
+
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.1);
+}
+
+.stat span {
+    display: block;
+    font-size: 24px;
+    font-weight: bold;
+    margin-top: 4px;
+}
+
+.board {
+    width: min(90vw, 500px);
+    aspect-ratio: 1;
+
+    margin: auto;
+
+    display: grid;
+    grid-template-columns: repeat(20, 1fr);
+
+    background: #0b1110;
+
+    border: 2px solid rgba(74,222,128,.3);
+    border-radius: 20px;
+
+    overflow: hidden;
+
+    box-shadow:
+        0 0 50px rgba(34,197,94,.12);
+}
+
+.cell {
+    position: relative;
+}
+
+.snake {
+    background: #22c55e;
+    border-radius: 5px;
+    margin: 1px;
+
+    box-shadow:
+        0 0 8px rgba(34,197,94,.4);
+}
+
+.head {
+    background: #86efac;
+    border-radius: 7px;
+}
+
+.food {
+    background: #ef4444;
+    border-radius: 50%;
+    margin: 3px;
+
+    box-shadow:
+        0 0 15px rgba(239,68,68,.6);
+}
+
+.message {
+    min-height: 28px;
+
+    margin: 18px;
+
+    font-size: 19px;
+    font-weight: bold;
+}
+
+.start {
+    padding: 15px 30px;
+
+    border: none;
+    border-radius: 15px;
+
+    background:
+        linear-gradient(
+            100deg,
+            #16a34a,
+            #22c55e
+        );
+
+    color: white;
+
+    font-size: 17px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition: .15s;
+}
+
+.start:hover {
+    transform: translateY(-2px);
+}
+
+.start:active {
+    transform: scale(.96);
+}
+
+.controls {
+    width: 190px;
+
+    margin: 20px auto;
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, 1fr);
+
+    gap: 8px;
+}
+
+.control {
+    height: 52px;
+
+    border: none;
+    border-radius: 13px;
+
+    background:
+        rgba(255,255,255,.1);
+
+    color: white;
+
+    font-size: 22px;
+
+    cursor: pointer;
+
+    transition: .12s;
+}
+
+.control:hover {
+    background:
+        rgba(255,255,255,.18);
+}
+
+.control:active {
+    transform: scale(.9);
+}
+
+.up {
+    grid-column: 2;
+}
+
+.left {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+.down {
+    grid-column: 2;
+    grid-row: 2;
+}
+
+.right {
+    grid-column: 3;
+    grid-row: 2;
+}
+
+.back {
+    display: block;
+
+    margin-top: 20px;
+
+    color: #86efac;
+
+    text-decoration: none;
+}
+
+.back:hover {
+    text-decoration: underline;
+}
+
+@media(max-width:600px) {
+
+    h1 {
+        font-size: 40px;
+    }
+
+    .arena {
+        height: 400px;
+    }
+
+}
+
+</style>
+</head>
+
+
+<body>
+
+<div class="game">
+
+    <h1>🐍 Snake</h1>
+
+    <p class="subtitle">
+        Eat the food. Grow longer. Don't hit yourself.
+    </p>
+
+
+    <div class="stats">
+
+        <div class="stat">
+            Score
+            <span id="score">0</span>
+        </div>
+
+        <div class="stat">
+            Best
+            <span id="best">0</span>
+        </div>
+
+        <div class="stat">
+            Speed
+            <span id="speed">1x</span>
+        </div>
+
+    </div>
+
+
+    <div id="board" class="board"></div>
+
+
+    <div id="message" class="message">
+        Press START to play!
+    </div>
+
+
+    <button
+        class="start"
+        onclick="startGame()"
+    >
+        🐍 START GAME
+    </button>
+
+
+    <div class="controls">
+
+        <button
+            class="control up"
+            onclick="changeDirection('up')"
+        >
+            ▲
+        </button>
+
+        <button
+            class="control left"
+            onclick="changeDirection('left')"
+        >
+            ◀
+        </button>
+
+        <button
+            class="control down"
+            onclick="changeDirection('down')"
+        >
+            ▼
+        </button>
+
+        <button
+            class="control right"
+            onclick="changeDirection('right')"
+        >
+            ▶
+        </button>
+
+    </div>
+
+
+    <a
+        class="back"
+        href="/"
+        id="backButton"
+    >
+        ← Back to MiniGame Hub
+    </a>
+
+</div>
+
+
+<!-- ========================= -->
+<!-- SOUNDS -->
+<!-- ========================= -->
+
+<audio
+    id="bgMusic"
+    src="/sounds/menu.mp3"
+    loop
+></audio>
+
+<audio
+    id="clickSound"
+    src="/sounds/click.mp3"
+></audio>
+
+<audio
+    id="hitSound"
+    src="/sounds/hit.mp3"
+></audio>
+
+<audio
+    id="successSound"
+    src="/sounds/success.mp3"
+></audio>
+
+<audio
+    id="wrongSound"
+    src="/sounds/wrong.mp3"
+></audio>
+
+
+<script>
+
+const SIZE = 20;
+
+const board =
+    document.getElementById("board");
+
+const scoreText =
+    document.getElementById("score");
+
+const bestText =
+    document.getElementById("best");
+
+const speedText =
+    document.getElementById("speed");
+
+const message =
+    document.getElementById("message");
+
+
+// ===============================
+// SOUNDS
+// ===============================
+
+const bgMusic =
+    document.getElementById("bgMusic");
+
+const clickSound =
+    document.getElementById("clickSound");
+
+const hitSound =
+    document.getElementById("hitSound");
+
+const successSound =
+    document.getElementById("successSound");
+
+const wrongSound =
+    document.getElementById("wrongSound");
+
+
+// Volume
+
+bgMusic.volume = 0.12;
+
+clickSound.volume = 0.30;
+
+hitSound.volume = 0.45;
+
+successSound.volume = 0.45;
+
+wrongSound.volume = 0.45;
+
+
+// ===============================
+// SOUND FUNCTION
+// ===============================
+
+function playSound(sound) {
+
+    sound.currentTime = 0;
+
+    sound.play().catch(() => {});
+
+}
+
+
+// ===============================
+// START MUSIC
+// ===============================
+
+function startMusic() {
+
+    if (
+        localStorage.getItem("musicOn") === "false"
+    ) {
+        return;
+    }
+
+    bgMusic.volume = 0.12;
+
+    bgMusic.play().catch(() => {});
+
+}
+
+
+// Start music after first interaction
+
+document.addEventListener(
+    "click",
+    startMusic,
+    {
+        once: true
+    }
+);
+
+
+// ===============================
+// GAME VARIABLES
+// ===============================
+
+let snake;
+
+let food;
+
+let direction;
+
+let nextDirection;
+
+let score = 0;
+
+let best =
+    Number(
+        localStorage.getItem("snakeBest") || 0
+    );
+
+let gameLoop;
+
+let playing = false;
+
+let speed = 150;
+
+
+bestText.textContent = best;
+
+
+// ===============================
+// CREATE BOARD
+// ===============================
+
+for (
+    let i = 0;
+    i < SIZE * SIZE;
+    i++
+) {
+
+    const cell =
+        document.createElement("div");
+
+    cell.className = "cell";
+
+    board.appendChild(cell);
+}
+
+
+const cells =
+    document.querySelectorAll(".cell");
+
+
+// ===============================
+// START GAME
+// ===============================
+
+function startGame() {
+
+    startMusic();
+
+    playSound(clickSound);
+
+    clearInterval(gameLoop);
+
+    snake = [
+
+        {
+            x: 10,
+            y: 10
+        },
+
+        {
+            x: 9,
+            y: 10
+        },
+
+        {
+            x: 8,
+            y: 10
+        }
+
+    ];
+
+
+    direction = "right";
+
+    nextDirection = "right";
+
+    score = 0;
+
+    speed = 150;
+
+    playing = true;
+
+
+    scoreText.textContent = "0";
+
+    speedText.textContent = "1x";
+
+    message.textContent =
+        "🔥 GO!";
+
+
+    spawnFood();
+
+    draw();
+
+
+    gameLoop =
+        setInterval(
+            update,
+            speed
+        );
+}
+
+
+// ===============================
+// UPDATE GAME
+// ===============================
+
+function update() {
+
+    direction = nextDirection;
+
+
+    const head = {
+
+        x: snake[0].x,
+
+        y: snake[0].y
+
+    };
+
+
+    if (direction === "up") {
+
+        head.y--;
+
+    }
+
+
+    if (direction === "down") {
+
+        head.y++;
+
+    }
+
+
+    if (direction === "left") {
+
+        head.x--;
+
+    }
+
+
+    if (direction === "right") {
+
+        head.x++;
+
+    }
+
+
+    // ===============================
+    // WALL COLLISION
+    // ===============================
+
+    if (
+
+        head.x < 0 ||
+
+        head.x >= SIZE ||
+
+        head.y < 0 ||
+
+        head.y >= SIZE
+
+    ) {
+
+        gameOver();
+
+        return;
+    }
+
+
+    // ===============================
+    // SELF COLLISION
+    // ===============================
+
+    if (
+
+        snake.some(
+
+            part =>
+
+                part.x === head.x &&
+
+                part.y === head.y
+
+        )
+
+    ) {
+
+        gameOver();
+
+        return;
+    }
+
+
+    snake.unshift(head);
+
+
+    // ===============================
+    // FOOD
+    // ===============================
+
+    if (
+
+        head.x === food.x &&
+
+        head.y === food.y
+
+    ) {
+
+        score++;
+
+
+        scoreText.textContent =
+            score;
+
+
+        // Food sound
+
+        playSound(hitSound);
+
+
+        // ===============================
+        // SPEED UP
+        // ===============================
+
+        if (
+
+            score % 5 === 0 &&
+
+            speed > 70
+
+        ) {
+
+            speed -= 10;
+
+
+            clearInterval(gameLoop);
+
+
+            gameLoop =
+                setInterval(
+                    update,
+                    speed
+                );
+
+
+            const multiplier =
+                (
+                    150 / speed
+                ).toFixed(1);
+
+
+            speedText.textContent =
+                multiplier + "x";
+
+
+            playSound(successSound);
+
+        }
+
+
+        spawnFood();
+
+    }
+
+    else {
+
+        snake.pop();
+
+    }
+
+
+    draw();
+}
+
+
+// ===============================
+// SPAWN FOOD
+// ===============================
+
+function spawnFood() {
+
+    do {
+
+        food = {
+
+            x:
+                Math.floor(
+                    Math.random() * SIZE
+                ),
+
+            y:
+                Math.floor(
+                    Math.random() * SIZE
+                )
+
+        };
+
+    }
+
+    while (
+
+        snake.some(
+
+            part =>
+
+                part.x === food.x &&
+
+                part.y === food.y
+
+        )
+
+    );
+
+}
+
+
+// ===============================
+// DRAW
+// ===============================
+
+function draw() {
+
+    cells.forEach(
+
+        cell => {
+
+            cell.className =
+                "cell";
+
+        }
+
+    );
+
+
+    snake.forEach(
+
+        (part, index) => {
+
+            const position =
+                part.y * SIZE + part.x;
+
+
+            cells[position]
+                .classList
+                .add("snake");
+
+
+            if (index === 0) {
+
+                cells[position]
+                    .classList
+                    .add("head");
+
+            }
+
+        }
+
+    );
+
+
+    const foodPosition =
+        food.y * SIZE + food.x;
+
+
+    cells[foodPosition]
+        .classList
+        .add("food");
+}
+
+
+// ===============================
+// CHANGE DIRECTION
+// ===============================
+
+function changeDirection(
+    newDirection
+) {
+
+    if (!playing) return;
+
+
+    if (
+
+        newDirection === "up" &&
+
+        direction !== "down"
+
+    ) {
+
+        nextDirection =
+            "up";
+
+        playSound(clickSound);
+
+    }
+
+
+    if (
+
+        newDirection === "down" &&
+
+        direction !== "up"
+
+    ) {
+
+        nextDirection =
+            "down";
+
+        playSound(clickSound);
+
+    }
+
+
+    if (
+
+        newDirection === "left" &&
+
+        direction !== "right"
+
+    ) {
+
+        nextDirection =
+            "left";
+
+        playSound(clickSound);
+
+    }
+
+
+    if (
+
+        newDirection === "right" &&
+
+        direction !== "left"
+
+    ) {
+
+        nextDirection =
+            "right";
+
+        playSound(clickSound);
+
+    }
+
+}
+
+
+// ===============================
+// KEYBOARD
+// ===============================
+
+document.addEventListener(
+    "keydown",
+    event => {
+
+        if (
+            event.key === "ArrowUp" ||
+            event.key.toLowerCase() === "w"
+        ) {
+
+            changeDirection("up");
+
+        }
+
+
+        if (
+            event.key === "ArrowDown" ||
+            event.key.toLowerCase() === "s"
+        ) {
+
+            changeDirection("down");
+
+        }
+
+
+        if (
+            event.key === "ArrowLeft" ||
+            event.key.toLowerCase() === "a"
+        ) {
+
+            changeDirection("left");
+
+        }
+
+
+        if (
+            event.key === "ArrowRight" ||
+            event.key.toLowerCase() === "d"
+        ) {
+
+            changeDirection("right");
+
+        }
+
+    }
+);
+
+
+// ===============================
+// GAME OVER
+// ===============================
+
+function gameOver() {
+
+    playing = false;
+
+    clearInterval(gameLoop);
+
+
+    playSound(wrongSound);
+
+
+    if (score > best) {
+
+        best = score;
+
+
+        localStorage.setItem(
+            "snakeBest",
+            best
+        );
+
+
+        bestText.textContent =
+            best;
+
+
+        message.textContent =
+            `🏆 NEW RECORD! ${score} points!`;
+
+
+        playSound(successSound);
+
+    }
+
+    else {
+
+        message.textContent =
+            `💀 Game Over! Score: ${score}`;
+
+    }
+
+}
+
+
+// ===============================
+// BACK TO MENU
+// ===============================
+
+document
+    .getElementById("backButton")
+    .addEventListener(
+        "click",
+        function() {
+
+            // Make music very quiet
+            bgMusic.volume = 0.03;
+
+        }
+    );
+
+
+// ===============================
+// BEFORE LEAVING PAGE
+// ===============================
+
+window.addEventListener(
+    "beforeunload",
+    function() {
+
+        bgMusic.volume = 0.03;
+
+    }
+);
+
+</script>
+
+</body>
+</html>

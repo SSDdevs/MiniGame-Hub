@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Color Rush 🎨</title>
+
+<style>
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    min-height:100vh;
+    font-family:Arial,sans-serif;
+    color:white;
+
+    background:
+        radial-gradient(circle at top,#312e81,transparent 40%),
+        #07070b;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+
+    overflow-x:hidden;
+    transition:.2s;
+}
+
+body.flash-correct{
+    animation:correctFlash .25s;
+}
+
+body.flash-wrong{
+    animation:wrongFlash .3s;
+}
+
+body.flash-end{
+    animation:endFlash .6s;
+}
+
+@keyframes correctFlash{
+    0%{background-color:#064e3b;}
+    100%{background-color:transparent;}
+}
+
+@keyframes wrongFlash{
+    0%{background-color:#7f1d1d;}
+    100%{background-color:transparent;}
+}
+
+@keyframes endFlash{
+    0%{background-color:#4c1d95;}
+    50%{background-color:#7f1d1d;}
+    100%{background-color:transparent;}
+}
+
+.game{
+    width:100%;
+    max-width:700px;
+    text-align:center;
+}
+
+.sound{
+    position:fixed;
+    top:20px;
+    right:20px;
+
+    width:48px;
+    height:48px;
+
+    border:1px solid rgba(255,255,255,.15);
+    border-radius:50%;
+
+    background:rgba(255,255,255,.1);
+    color:white;
+
+    font-size:20px;
+    cursor:pointer;
+
+    backdrop-filter:blur(15px);
+
+    z-index:100;
+
+    transition:.2s;
+}
+
+.sound:hover{
+    transform:scale(1.1);
+    background:rgba(255,255,255,.2);
+}
+
+h1{
+    font-size:50px;
+    margin:15px 0 5px;
+}
+
+.subtitle{
+    color:#aaa;
+    margin-bottom:30px;
+}
+
+.top{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+.stat{
+    flex:1;
+    padding:14px;
+
+    border-radius:15px;
+
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.1);
+
+    backdrop-filter:blur(10px);
+
+    transition:.2s;
+}
+
+.stat span{
+    display:block;
+    font-size:25px;
+    font-weight:bold;
+    margin-top:4px;
+}
+
+.target{
+    height:180px;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    margin:20px 0 30px;
+
+    border-radius:25px;
+
+    background:rgba(255,255,255,.05);
+
+    border:1px solid rgba(255,255,255,.1);
+
+    box-shadow:
+        inset 0 0 50px rgba(0,0,0,.3);
+
+    transition:.2s;
+}
+
+.target-box{
+    width:125px;
+    height:125px;
+
+    border-radius:25px;
+
+    box-shadow:
+        0 0 35px rgba(255,255,255,.25),
+        inset 0 0 20px rgba(255,255,255,.15);
+
+    animation:targetAppear .2s ease-out;
+}
+
+@keyframes targetAppear{
+    from{
+        transform:scale(.5);
+        opacity:0;
+    }
+
+    to{
+        transform:scale(1);
+        opacity:1;
+    }
+}
+
+.target-box.pulse{
+    animation:pulse .25s;
+}
+
+@keyframes pulse{
+    0%{transform:scale(1);}
+    50%{transform:scale(1.12);}
+    100%{transform:scale(1);}
+}
+
+.buttons{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:15px;
+}
+
+.color{
+    height:95px;
+
+    border:3px solid rgba(255,255,255,.08);
+    border-radius:22px;
+
+    cursor:pointer;
+
+    transition:
+        transform .12s,
+        filter .12s,
+        box-shadow .12s;
+
+    font-size:0;
+
+    position:relative;
+    overflow:hidden;
+}
+
+.color::after{
+    content:"";
+    position:absolute;
+
+    inset:0;
+
+    background:
+        linear-gradient(
+            120deg,
+            transparent 20%,
+            rgba(255,255,255,.25),
+            transparent 80%
+        );
+
+    transform:translateX(-120%);
+
+    transition:.4s;
+}
+
+.color:hover::after{
+    transform:translateX(120%);
+}
+
+.color:hover{
+    transform:scale(1.04);
+    filter:brightness(1.15);
+}
+
+.color:active{
+    transform:scale(.92);
+}
+
+.color.correct-effect{
+    animation:correctButton .35s;
+}
+
+.color.wrong-effect{
+    animation:wrongButton .35s;
+}
+
+@keyframes correctButton{
+    50%{
+        transform:scale(1.1);
+        box-shadow:0 0 35px rgba(255,255,255,.8);
+    }
+}
+
+@keyframes wrongButton{
+    25%{transform:translateX(-8px);}
+    50%{transform:translateX(8px);}
+    75%{transform:translateX(-5px);}
+    100%{transform:translateX(0);}
+}
+
+.red{
+    background:#ef4444;
+}
+
+.blue{
+    background:#3b82f6;
+}
+
+.green{
+    background:#22c55e;
+}
+
+.yellow{
+    background:#eab308;
+}
+
+.purple{
+    background:#a855f7;
+}
+
+.orange{
+    background:#f97316;
+}
+
+.start{
+    margin-top:25px;
+
+    padding:16px 30px;
+
+    border:none;
+    border-radius:15px;
+
+    background:
+        linear-gradient(
+            100deg,
+            #7c3aed,
+            #ec4899
+        );
+
+    color:white;
+
+    font-size:18px;
+    font-weight:bold;
+
+    cursor:pointer;
+
+    transition:.2s;
+
+    box-shadow:
+        0 10px 30px rgba(124,58,237,.3);
+}
+
+.start:hover{
+    transform:translateY(-2px) scale(1.03);
+    box-shadow:
+        0 15px 40px rgba(124,58,237,.45);
+}
+
+.start:active{
+    transform:scale(.95);
+}
+
+.message{
+    min-height:30px;
+
+    font-size:20px;
+    font-weight:bold;
+
+    margin:20px;
+
+    transition:.2s;
+}
+
+.message.correct{
+    color:#4ade80;
+    transform:scale(1.1);
+}
+
+.message.wrong{
+    color:#f87171;
+    transform:scale(1.05);
+}
+
+.back{
+    display:block;
+
+    margin-top:25px;
+
+    color:#a78bfa;
+    text-decoration:none;
+}
+
+.difficulty{
+    margin-top:10px;
+
+    color:#888;
+    font-size:13px;
+}
+
+@media(max-width:500px){
+
+    h1{
+        font-size:40px;
+    }
+
+    .target{
+        height:150px;
+    }
+
+    .target-box{
+        width:100px;
+        height:100px;
+    }
+
+    .color{
+        height:80px;
+    }
+
+    .top{
+        gap:6px;
+    }
+
+    .stat{
+        padding:10px 5px;
+        font-size:13px;
+    }
+
+    .stat span{
+        font-size:21px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<button
+    id="soundButton"
+    class="sound"
+    onclick="toggleSound()"
+>
+    🔊
+</button>
+
+<div class="game">
+
+    <h1>🎨 Color Rush</h1>
+
+    <p class="subtitle">
+        Match the target color as fast as possible!
+    </p>
+
+    <div class="top">
+
+        <div class="stat">
+            Score
+            <span id="score">0</span>
+        </div>
+
+        <div class="stat">
+            Time
+            <span id="time">30</span>
+        </div>
+
+        <div class="stat">
+            Best
+            <span id="best">0</span>
+        </div>
+
+    </div>
+
+    <div id="target" class="target">
+
+        <div
+            id="targetBox"
+            class="target-box"
+            style="display:none"
+        ></div>
+
+    </div>
+
+    <div class="buttons">
+
+        <button
+            class="color red"
+            data-color="red"
+            onclick="choose('red',this)"
+        ></button>
+
+        <button
+            class="color blue"
+            data-color="blue"
+            onclick="choose('blue',this)"
+        ></button>
+
+        <button
+            class="color green"
+            data-color="green"
+            onclick="choose('green',this)"
+        ></button>
+
+        <button
+            class="color yellow"
+            data-color="yellow"
+            onclick="choose('yellow',this)"
+        ></button>
+
+        <button
+            class="color purple"
+            data-color="purple"
+            onclick="choose('purple',this)"
+        ></button>
+
+        <button
+            class="color orange"
+            data-color="orange"
+            onclick="choose('orange',this)"
+        ></button>
+
+    </div>
+
+    <div
+        id="message"
+        class="message"
+    >
+    </div>
+
+    <div
+        id="difficulty"
+        class="difficulty"
+    >
+        Difficulty: Normal
+    </div>
+
+    <button
+        id="startButton"
+        class="start"
+        onclick="startGame()"
+    >
+        🚀 START GAME
+    </button>
+
+    <a
+        class="back"
+        href="/"
+    >
+        ← Back to MiniGame Hub
+    </a>
+
+</div>
+
+<script>
+
+/* =========================
+   GAME
+========================= */
+
+const colors = [
+    "red",
+    "blue",
+    "green",
+    "yellow",
+    "purple",
+    "orange"
+];
+
+const colorHex = {
+    red:"#ef4444",
+    blue:"#3b82f6",
+    green:"#22c55e",
+    yellow:"#eab308",
+    purple:"#a855f7",
+    orange:"#f97316"
+};
+
+let correctColor = "";
+
+let score = 0;
+let time = 30;
+
+let playing = false;
+
+let timer;
+
+let best =
+    Number(
+        localStorage.getItem("colorBest") || 0
+    );
+
+document.getElementById("best")
+    .textContent = best;
+
+
+/* =========================
+   SOUND SYSTEM
+========================= */
+
+let soundEnabled = true;
+
+let audioContext = null;
+
+let musicGain = null;
+let musicTimer = null;
+
+function initAudio(){
+
+    if(audioContext) return;
+
+    audioContext =
+        new (
+            window.AudioContext ||
+            window.webkitAudioContext
+        )();
+
+    musicGain =
+        audioContext.createGain();
+
+    musicGain.gain.value = 0.025;
+
+    musicGain.connect(
+        audioContext.destination
+    );
+}
+
+
+function playTone(
+    frequency,
+    duration,
+    type="sine",
+    volume=.08
+){
+
+    if(!soundEnabled) return;
+
+    initAudio();
+
+    const oscillator =
+        audioContext.createOscillator();
+
+    const gain =
+        audioContext.createGain();
+
+    oscillator.type = type;
+
+    oscillator.frequency.value =
+        frequency;
+
+    gain.gain.setValueAtTime(
+        volume,
+        audioContext.currentTime
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        audioContext.currentTime + duration
+    );
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    oscillator.start();
+
+    oscillator.stop(
+        audioContext.currentTime + duration
+    );
+}
+
+
+function correctSound(){
+
+    playTone(
+        600,
+        .08,
+        "sine",
+        .08
+    );
+
+    setTimeout(() => {
+        playTone(
+            900,
+            .12,
+            "sine",
+            .09
+        );
+    },70);
+}
+
+
+function wrongSound(){
+
+    playTone(
+        160,
+        .18,
+        "sawtooth",
+        .09
+    );
+
+    setTimeout(() => {
+        playTone(
+            100,
+            .2,
+            "sawtooth",
+            .07
+        );
+    },80);
+}
+
+
+function startSound(){
+
+    playTone(
+        500,
+        .08,
+        "square",
+        .06
+    );
+
+    setTimeout(() => {
+        playTone(
+            700,
+            .08,
+            "square",
+            .06
+        );
+    },100);
+
+    setTimeout(() => {
+        playTone(
+            1000,
+            .12,
+            "square",
+            .07
+        );
+    },200);
+}
+
+
+function gameOverSound(){
+
+    playTone(
+        400,
+        .15,
+        "sawtooth",
+        .07
+    );
+
+    setTimeout(() => {
+        playTone(
+            250,
+            .2,
+            "sawtooth",
+            .08
+        );
+    },130);
+
+    setTimeout(() => {
+        playTone(
+            120,
+            .35,
+            "sawtooth",
+            .08
+        );
+    },280);
+}
+
+
+/* =========================
+   LOW BACKGROUND MUSIC
+========================= */
+
+function musicBeat(){
+
+    if(!soundEnabled || !playing) return;
+
+    const notes = [
+        130.81,
+        164.81,
+        196,
+        164.81
+    ];
+
+    const note =
+        notes[
+            Math.floor(
+                Math.random() * notes.length
+            )
+        ];
+
+    playMusicTone(note);
+}
+
+
+function playMusicTone(frequency){
+
+    if(!soundEnabled) return;
+
+    initAudio();
+
+    const oscillator =
+        audioContext.createOscillator();
+
+    const gain =
+        audioContext.createGain();
+
+    oscillator.type = "sine";
+
+    oscillator.frequency.value =
+        frequency;
+
+    gain.gain.setValueAtTime(
+        .018,
+        audioContext.currentTime
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+        .001,
+        audioContext.currentTime + .5
+    );
+
+    oscillator.connect(gain);
+    gain.connect(musicGain);
+
+    oscillator.start();
+
+    oscillator.stop(
+        audioContext.currentTime + .5
+    );
+}
+
+
+function startMusic(){
+
+    stopMusic();
+
+    if(!soundEnabled) return;
+
+    musicBeat();
+
+    musicTimer =
+        setInterval(
+            musicBeat,
+            600
+        );
+}
+
+
+function stopMusic(){
+
+    if(musicTimer){
+
+        clearInterval(musicTimer);
+
+        musicTimer = null;
+    }
+}
+
+
+/* =========================
+   SOUND TOGGLE
+========================= */
+
+function toggleSound(){
+
+    soundEnabled =
+        !soundEnabled;
+
+    const button =
+        document.getElementById(
+            "soundButton"
+        );
+
+    if(soundEnabled){
+
+        button.textContent = "🔊";
+
+        initAudio();
+
+        if(playing){
+            startMusic();
+        }
+
+    }else{
+
+        button.textContent = "🔇";
+
+        stopMusic();
+    }
+}
+
+
+/* =========================
+   GAME START
+========================= */
+
+function startGame(){
+
+    initAudio();
+
+    if(
+        audioContext &&
+        audioContext.state === "suspended"
+    ){
+        audioContext.resume();
+    }
+
+    clearInterval(timer);
+
+    score = 0;
+    time = 30;
+
+    playing = true;
+
+    document.getElementById(
+        "score"
+    ).textContent = score;
+
+    document.getElementById(
+        "time"
+    ).textContent = time;
+
+    document.getElementById(
+        "message"
+    ).textContent = "";
+
+    document.getElementById(
+        "message"
+    ).className = "message";
+
+    document.getElementById(
+        "startButton"
+    ).textContent = "🔥 PLAYING...";
+
+    startSound();
+
+    startMusic();
+
+    newRound();
+
+    timer =
+        setInterval(() => {
+
+            time--;
+
+            document.getElementById(
+                "time"
+            ).textContent = time;
+
+            if(time <= 0){
+
+                endGame();
+            }
+
+        },1000);
+}
+
+
+/* =========================
+   NEW ROUND
+========================= */
+
+function newRound(){
+
+    correctColor =
+        colors[
+            Math.floor(
+                Math.random() *
+                colors.length
+            )
+        ];
+
+    const targetBox =
+        document.getElementById(
+            "targetBox"
+        );
+
+    targetBox.style.display =
+        "block";
+
+    targetBox.style.background =
+        colorHex[correctColor];
+
+    targetBox.classList.remove(
+        "pulse"
+    );
+
+    void targetBox.offsetWidth;
+
+    targetBox.classList.add(
+        "pulse"
+    );
+
+    updateDifficulty();
+}
+
+
+/* =========================
+   CHOOSE COLOR
+========================= */
+
+function choose(
+    color,
+    button
+){
+
+    if(!playing) return;
+
+    if(color === correctColor){
+
+        score++;
+
+        document.getElementById(
+            "score"
+        ).textContent = score;
+
+        correctSound();
+
+        button.classList.add(
+            "correct-effect"
+        );
+
+        setTimeout(() => {
+
+            button.classList.remove(
+                "correct-effect"
+            );
+
+        },350);
+
+        document.body.classList.remove(
+            "flash-wrong"
+        );
+
+        document.body.classList.add(
+            "flash-correct"
+        );
+
+        setTimeout(() => {
+
+            document.body.classList.remove(
+                "flash-correct"
+            );
+
+        },250);
+
+        const message =
+            document.getElementById(
+                "message"
+            );
+
+        message.textContent =
+            "🔥 CORRECT!";
+
+        message.className =
+            "message correct";
+
+        newRound();
+
+    }else{
+
+        time -= 2;
+
+        if(time < 0){
+            time = 0;
+        }
+
+        document.getElementById(
+            "time"
+        ).textContent = time;
+
+        wrongSound();
+
+        button.classList.add(
+            "wrong-effect"
+        );
+
+        setTimeout(() => {
+
+            button.classList.remove(
+                "wrong-effect"
+            );
+
+        },350);
+
+        document.body.classList.remove(
+            "flash-correct"
+        );
+
+        document.body.classList.add(
+            "flash-wrong"
+        );
+
+        setTimeout(() => {
+
+            document.body.classList.remove(
+                "flash-wrong"
+            );
+
+        },300);
+
+        const message =
+            document.getElementById(
+                "message"
+            );
+
+        message.textContent =
+            "❌ WRONG! -2 seconds";
+
+        message.className =
+            "message wrong";
+
+        if(time <= 0){
+
+            endGame();
+        }
+    }
+}
+
+
+/* =========================
+   DIFFICULTY
+========================= */
+
+function updateDifficulty(){
+
+    const difficulty =
+        document.getElementById(
+            "difficulty"
+        );
+
+    if(score < 5){
+
+        difficulty.textContent =
+            "Difficulty: Normal";
+
+    }else if(score < 10){
+
+        difficulty.textContent =
+            "Difficulty: 🔥 Fast";
+
+    }else if(score < 20){
+
+        difficulty.textContent =
+            "Difficulty: ⚡ Hard";
+
+    }else{
+
+        difficulty.textContent =
+            "Difficulty: 💀 INSANE";
+    }
+}
+
+
+/* =========================
+   GAME OVER
+========================= */
+
+function endGame(){
+
+    if(!playing) return;
+
+    playing = false;
+
+    clearInterval(timer);
+
+    stopMusic();
+
+    gameOverSound();
+
+    document.body.classList.add(
+        "flash-end"
+    );
+
+    setTimeout(() => {
+
+        document.body.classList.remove(
+            "flash-end"
+        );
+
+    },600);
+
+    const targetBox =
+        document.getElementById(
+            "targetBox"
+        );
+
+    targetBox.style.display =
+        "none";
+
+    if(score > best){
+
+        best = score;
+
+        localStorage.setItem(
+            "colorBest",
+            best
+        );
+
+        document.getElementById(
+            "best"
+        ).textContent = best;
+
+        document.getElementById(
+            "message"
+        ).innerHTML =
+            `🏆 NEW RECORD! <strong>${score}</strong> points!`;
+
+    }else{
+
+        document.getElementById(
+            "message"
+        ).innerHTML =
+            `🏁 GAME OVER — <strong>${score}</strong> points!`;
+    }
+
+    document.getElementById(
+        "message"
+    ).className =
+        "message";
+
+    document.getElementById(
+        "startButton"
+    ).textContent =
+        "🔄 PLAY AGAIN";
+}
+
+
+/* =========================
+   KEYBOARD SUPPORT
+========================= */
+
+document.addEventListener(
+    "keydown",
+    event => {
+
+        if(!playing) return;
+
+        const key =
+            event.key.toLowerCase();
+
+        const map = {
+            r:"red",
+            b:"blue",
+            g:"green",
+            y:"yellow",
+            p:"purple",
+            o:"orange"
+        };
+
+        if(map[key]){
+
+            const button =
+                document.querySelector(
+                    `[data-color="${map[key]}"]`
+                );
+
+            choose(
+                map[key],
+                button
+            );
+        }
+    }
+);
+
+</script>
+
+</body>
+</html>

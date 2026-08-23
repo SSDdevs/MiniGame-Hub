@@ -1,0 +1,719 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Memory Test 🧠</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    color: white;
+
+    background:
+        radial-gradient(circle at 20% 10%, #4c1d9555, transparent 35%),
+        radial-gradient(circle at 80% 90%, #ec489955, transparent 35%),
+        #08080c;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.back {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    color: #c4b5fd;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.game {
+    width: 100%;
+    max-width: 650px;
+    text-align: center;
+}
+
+.logo {
+    color: #a78bfa;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+h1 {
+    font-size: clamp(45px, 9vw, 75px);
+    margin: 10px 0;
+    letter-spacing: -4px;
+}
+
+.gradient {
+    background: linear-gradient(
+        90deg,
+        #8b5cf6,
+        #ec4899,
+        #38bdf8
+    );
+
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.subtitle {
+    color: #a1a1aa;
+}
+
+.stats {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 25px 0;
+}
+
+.stat {
+    background: #ffffff0b;
+    border: 1px solid #ffffff15;
+    border-radius: 15px;
+    padding: 12px 25px;
+}
+
+.stat span {
+    display: block;
+    color: #a1a1aa;
+    font-size: 12px;
+}
+
+.stat strong {
+    font-size: 25px;
+}
+
+.card {
+    background: #ffffff0a;
+    border: 1px solid #ffffff15;
+    border-radius: 30px;
+    padding: 25px;
+    backdrop-filter: blur(20px);
+}
+
+#message {
+    min-height: 28px;
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    max-width: 420px;
+    margin: auto;
+}
+
+.tile {
+    aspect-ratio: 1;
+    border: none;
+    border-radius: 18px;
+    background: #27272a;
+    cursor: pointer;
+    transition: .15s;
+}
+
+.tile:hover {
+    transform: scale(1.04);
+}
+
+.tile.active {
+    background: linear-gradient(
+        135deg,
+        #8b5cf6,
+        #ec4899
+    );
+
+    box-shadow:
+        0 0 30px #a78bfa88;
+}
+
+.tile.wrong {
+    background: #ef4444 !important;
+    box-shadow: 0 0 30px #ef444488;
+}
+
+.start {
+    width: 100%;
+    margin-top: 22px;
+    padding: 16px;
+
+    border: none;
+    border-radius: 16px;
+
+    color: white;
+    background: linear-gradient(
+        100deg,
+        #7c3aed,
+        #ec4899
+    );
+
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.start:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+#soundButton {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+
+    width: 50px;
+    height: 50px;
+
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 50%;
+
+    background: rgba(255,255,255,.1);
+    color: white;
+
+    font-size: 21px;
+    cursor: pointer;
+
+    backdrop-filter: blur(15px);
+
+    z-index: 9999;
+    transition: .2s;
+}
+
+#soundButton:hover {
+    transform: scale(1.1);
+    background: rgba(255,255,255,.18);
+}
+
+@media(max-width:500px) {
+
+    .card {
+        padding: 18px;
+    }
+
+    .grid {
+        gap: 8px;
+    }
+
+    #soundButton {
+        top: 12px;
+        right: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- BACKGROUND MUSIC -->
+
+<audio id="bgMusic" loop preload="auto">
+    <source src="/sounds/menu.mp3" type="audio/mpeg">
+</audio>
+
+<!-- SOUND EFFECTS -->
+
+<audio id="clickSound" preload="auto">
+    <source src="/sounds/click.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="successSound" preload="auto">
+    <source src="/sounds/success.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="wrongSound" preload="auto">
+    <source src="/sounds/wrong.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="winSound" preload="auto">
+    <source src="/sounds/win.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="hitSound" preload="auto">
+    <source src="/sounds/hit.mp3" type="audio/mpeg">
+</audio>
+
+<button id="soundButton" title="Sound">
+    🔇
+</button>
+
+
+<a class="back" href="/">
+    ← Hub
+</a>
+
+
+<div class="game">
+
+    <div class="logo">
+        🧠 MEMORY TEST
+    </div>
+
+    <h1>
+        Remember.
+        <span class="gradient">Repeat.</span>
+    </h1>
+
+    <p class="subtitle">
+        Watch the pattern, then repeat it.
+    </p>
+
+
+    <div class="stats">
+
+        <div class="stat">
+            <span>LEVEL</span>
+            <strong id="level">0</strong>
+        </div>
+
+        <div class="stat">
+            <span>BEST</span>
+            <strong id="best">0</strong>
+        </div>
+
+    </div>
+
+
+    <div class="card">
+
+        <div id="message">
+            Press START to begin 🧠
+        </div>
+
+        <div class="grid">
+
+            <button class="tile"></button>
+            <button class="tile"></button>
+            <button class="tile"></button>
+
+            <button class="tile"></button>
+            <button class="tile"></button>
+            <button class="tile"></button>
+
+            <button class="tile"></button>
+            <button class="tile"></button>
+            <button class="tile"></button>
+
+        </div>
+
+        <button
+            class="start"
+            id="startButton"
+            onclick="startGame()"
+        >
+            🧠 START GAME
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* =========================
+   ELEMENTS
+========================= */
+
+const tiles =
+    document.querySelectorAll(".tile");
+
+const message =
+    document.getElementById("message");
+
+const levelText =
+    document.getElementById("level");
+
+const bestText =
+    document.getElementById("best");
+
+const startButton =
+    document.getElementById("startButton");
+
+
+/* =========================
+   AUDIO
+========================= */
+
+const bgMusic =
+    document.getElementById("bgMusic");
+
+const clickSound =
+    document.getElementById("clickSound");
+
+const successSound =
+    document.getElementById("successSound");
+
+const wrongSound =
+    document.getElementById("wrongSound");
+
+const winSound =
+    document.getElementById("winSound");
+
+const hitSound =
+    document.getElementById("hitSound");
+
+const soundButton =
+    document.getElementById("soundButton");
+
+
+let soundOn =
+    localStorage.getItem("gameSound") !== "false";
+
+
+/* Background music is quiet */
+
+bgMusic.volume = 0.08;
+
+
+function playSound(sound, volume = 0.7) {
+
+    if (!soundOn) return;
+
+    sound.pause();
+    sound.currentTime = 0;
+    sound.volume = volume;
+
+    sound.play().catch(() => {});
+}
+
+
+function updateSoundButton() {
+
+    soundButton.textContent =
+        soundOn ? "🔊" : "🔇";
+}
+
+
+/* Start music after first interaction */
+
+document.addEventListener(
+    "click",
+    function startMusic() {
+
+        if (soundOn && bgMusic.paused) {
+
+            bgMusic.volume = 0.08;
+
+            bgMusic.play().catch(() => {});
+        }
+
+    },
+    { once: true }
+);
+
+
+/* Sound button */
+
+soundButton.addEventListener(
+    "click",
+    function(event) {
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        soundOn = !soundOn;
+
+        localStorage.setItem(
+            "gameSound",
+            soundOn
+        );
+
+        if (soundOn) {
+
+            bgMusic.volume = 0.08;
+
+            bgMusic.play().catch(() => {});
+
+        } else {
+
+            bgMusic.pause();
+        }
+
+        updateSoundButton();
+    }
+);
+
+
+updateSoundButton();
+
+
+/* =========================
+   GAME VARIABLES
+========================= */
+
+let pattern = [];
+let playerIndex = 0;
+let level = 0;
+let playing = false;
+
+let best =
+    Number(
+        localStorage.getItem("memoryBest")
+    ) || 0;
+
+bestText.textContent = best;
+
+
+/* =========================
+   HELPERS
+========================= */
+
+function sleep(ms) {
+
+    return new Promise(
+        resolve => setTimeout(resolve, ms)
+    );
+}
+
+
+function randomTile() {
+
+    return Math.floor(
+        Math.random() * tiles.length
+    );
+}
+
+
+/* =========================
+   SHOW PATTERN
+========================= */
+
+async function showPattern() {
+
+    playing = false;
+
+    message.textContent =
+        "👀 Watch carefully...";
+
+    await sleep(500);
+
+
+    for (const index of pattern) {
+
+        tiles[index].classList.add("active");
+
+        /*
+            Sound while each tile
+            lights up.
+        */
+
+        playSound(clickSound, 0.35);
+
+        await sleep(500);
+
+        tiles[index]
+            .classList.remove("active");
+
+        await sleep(200);
+    }
+
+
+    playerIndex = 0;
+    playing = true;
+
+    message.textContent =
+        "🔥 Your turn!";
+}
+
+
+/* =========================
+   NEXT LEVEL
+========================= */
+
+async function nextLevel() {
+
+    level++;
+
+    levelText.textContent =
+        level;
+
+    pattern.push(
+        randomTile()
+    );
+
+    await showPattern();
+}
+
+
+/* =========================
+   START
+========================= */
+
+async function startGame() {
+
+    if (playing) return;
+
+    pattern = [];
+    level = 0;
+    playerIndex = 0;
+
+    levelText.textContent = "0";
+
+    startButton.disabled = true;
+    startButton.textContent =
+        "WATCH... 👀";
+
+    /*
+        Keep background music
+        quiet while playing.
+    */
+
+    bgMusic.volume = 0.08;
+
+    await nextLevel();
+}
+
+
+/* =========================
+   TILE CLICK
+========================= */
+
+tiles.forEach((tile, index) => {
+
+    tile.addEventListener(
+        "click",
+        async () => {
+
+            if (!playing) return;
+
+
+            /* Click effect */
+
+            playSound(clickSound, 0.45);
+
+
+            /* Visual feedback */
+
+            tile.classList.add("active");
+
+            setTimeout(() => {
+
+                tile.classList.remove("active");
+
+            }, 150);
+
+
+            /* Check answer */
+
+            if (
+                index !== pattern[playerIndex]
+            ) {
+
+                tile.classList.remove("active");
+
+                tile.classList.add("wrong");
+
+                playSound(wrongSound, 0.75);
+
+                setTimeout(() => {
+
+                    tile.classList.remove("wrong");
+
+                }, 400);
+
+                gameOver();
+
+                return;
+            }
+
+
+            /* Correct */
+
+            playerIndex++;
+
+            playSound(successSound, 0.55);
+
+
+            /* Pattern completed */
+
+            if (
+                playerIndex === pattern.length
+            ) {
+
+                playing = false;
+
+                message.textContent =
+                    "✅ Correct!";
+
+                startButton.textContent =
+                    "NEXT LEVEL 🔥";
+
+                await sleep(600);
+
+                if (level < 1000) {
+                    await nextLevel();
+                }
+            }
+
+        }
+    );
+
+});
+
+
+/* =========================
+   GAME OVER
+========================= */
+
+function gameOver() {
+
+    playing = false;
+
+    playSound(hitSound, 0.8);
+
+    bgMusic.volume = 0.04;
+
+
+    if (level > best) {
+
+        best = level;
+
+        localStorage.setItem(
+            "memoryBest",
+            best
+        );
+
+        bestText.textContent =
+            best;
+
+        message.textContent =
+            "🏆 NEW HIGH SCORE! Level " +
+            level;
+
+        playSound(winSound, 0.8);
+
+    } else {
+
+        message.textContent =
+            "💀 Game Over! You reached level " +
+            level;
+    }
+
+
+    startButton.disabled = false;
+
+    startButton.textContent =
+        "🔄 PLAY AGAIN";
+}
+
+</script>
+
+</body>
+</html>
+```

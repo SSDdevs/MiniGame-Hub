@@ -1,0 +1,2331 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Reality Glitch 🧠</title>
+
+<style>
+
+/* =========================
+   GLOBAL
+========================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+
+    font-family: Arial, sans-serif;
+    color: white;
+
+    background:
+        radial-gradient(circle at 10% 10%, #4c1d95 0, transparent 30%),
+        radial-gradient(circle at 90% 20%, #be185d 0, transparent 25%),
+        radial-gradient(circle at 50% 100%, #075985 0, transparent 30%),
+        #07070b;
+
+    display: flex;
+    justify-content: center;
+
+    padding: 20px;
+}
+
+.game-container {
+    width: min(1000px, 100%);
+}
+
+
+/* =========================
+   HEADER
+========================= */
+
+.header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.back {
+    display: inline-block;
+
+    color: #aaaab5;
+    text-decoration: none;
+
+    margin-bottom: 15px;
+
+    transition: .2s;
+}
+
+.back:hover {
+    color: white;
+    transform: translateX(-3px);
+}
+
+.logo {
+    display: inline-block;
+
+    padding: 8px 14px;
+
+    border-radius: 999px;
+
+    background: rgba(255,255,255,.08);
+
+    border: 1px solid rgba(255,255,255,.12);
+
+    color: #c4b5fd;
+
+    font-size: 13px;
+    font-weight: bold;
+}
+
+h1 {
+    margin: 15px 0 5px;
+
+    font-size: clamp(40px, 8vw, 70px);
+
+    letter-spacing: -4px;
+
+    line-height: 1;
+}
+
+.gradient {
+    background:
+        linear-gradient(
+            90deg,
+            #a78bfa,
+            #f472b6,
+            #38bdf8
+        );
+
+    -webkit-background-clip: text;
+    background-clip: text;
+
+    color: transparent;
+}
+
+.subtitle {
+    color: #9999a5;
+}
+
+
+/* =========================
+   HUD
+========================= */
+
+.hud {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, 1fr);
+
+    gap: 10px;
+
+    margin-bottom: 15px;
+}
+
+.stat {
+    padding: 14px;
+
+    border-radius: 16px;
+
+    background: rgba(255,255,255,.07);
+
+    border: 1px solid rgba(255,255,255,.1);
+
+    text-align: center;
+}
+
+.stat-label {
+    color: #888894;
+
+    font-size: 11px;
+
+    text-transform: uppercase;
+
+    letter-spacing: 1px;
+}
+
+.stat-value {
+    margin-top: 4px;
+
+    font-size: 23px;
+
+    font-weight: 900;
+}
+
+
+/* =========================
+   TIMER
+========================= */
+
+.timer-wrap {
+    height: 8px;
+
+    margin-bottom: 15px;
+
+    border-radius: 999px;
+
+    background: rgba(255,255,255,.08);
+
+    overflow: hidden;
+}
+
+.timer {
+    height: 100%;
+
+    width: 100%;
+
+    background:
+        linear-gradient(
+            90deg,
+            #4ade80,
+            #facc15,
+            #f472b6
+        );
+
+    transition: width .1s linear;
+}
+
+
+/* =========================
+   SCENE
+========================= */
+
+.scene {
+    position: relative;
+
+    width: 100%;
+
+    height: min(600px, 65vh);
+
+    min-height: 420px;
+
+    overflow: hidden;
+
+    border-radius: 28px;
+
+    background:
+        linear-gradient(
+            #8ed0ff 0%,
+            #c9edff 58%,
+            #83b95d 58%,
+            #5e8e3f 100%
+        );
+
+    border:
+        2px solid rgba(255,255,255,.15);
+
+    box-shadow:
+        0 30px 100px rgba(0,0,0,.45);
+
+    cursor: crosshair;
+}
+
+
+/* =========================
+   SKY
+========================= */
+
+.sun {
+    position: absolute;
+
+    width: 80px;
+    height: 80px;
+
+    border-radius: 50%;
+
+    background: #fff2a8;
+
+    box-shadow:
+        0 0 60px rgba(255,240,130,.8);
+
+    top: 55px;
+    right: 90px;
+}
+
+.cloud {
+    position: absolute;
+
+    width: 110px;
+    height: 35px;
+
+    background: rgba(255,255,255,.85);
+
+    border-radius: 999px;
+}
+
+.cloud::before,
+.cloud::after {
+    content: "";
+
+    position: absolute;
+
+    background: inherit;
+
+    border-radius: 50%;
+}
+
+.cloud::before {
+    width: 50px;
+    height: 50px;
+
+    left: 18px;
+    top: -25px;
+}
+
+.cloud::after {
+    width: 65px;
+    height: 65px;
+
+    right: 15px;
+    top: -32px;
+}
+
+.cloud1 {
+    left: 80px;
+    top: 85px;
+}
+
+.cloud2 {
+    left: 380px;
+    top: 145px;
+
+    transform: scale(.75);
+}
+
+
+/* =========================
+   HOUSE
+========================= */
+
+.house {
+    position: absolute;
+
+    left: 50%;
+
+    bottom: 90px;
+
+    transform: translateX(-50%);
+
+    width: 300px;
+    height: 220px;
+
+    background: #d99a62;
+
+    border: 4px solid #71462d;
+}
+
+.roof {
+    position: absolute;
+
+    left: -35px;
+    top: -110px;
+
+    width: 0;
+    height: 0;
+
+    border-left: 182px solid transparent;
+    border-right: 182px solid transparent;
+
+    border-bottom: 115px solid #693c50;
+}
+
+.window {
+    position: absolute;
+
+    width: 65px;
+    height: 75px;
+
+    top: 40px;
+
+    background: #8bdcff;
+
+    border: 5px solid #603d32;
+}
+
+.window.left {
+    left: 35px;
+}
+
+.window.right {
+    right: 35px;
+}
+
+.window::after {
+    content: "";
+
+    position: absolute;
+
+    left: 50%;
+
+    top: 0;
+
+    width: 5px;
+    height: 100%;
+
+    background: #603d32;
+}
+
+.window::before {
+    content: "";
+
+    position: absolute;
+
+    top: 50%;
+
+    left: 0;
+
+    width: 100%;
+    height: 5px;
+
+    background: #603d32;
+}
+
+.door {
+    position: absolute;
+
+    bottom: 0;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    width: 65px;
+    height: 105px;
+
+    background: #71452d;
+
+    border: 4px solid #4e3022;
+}
+
+.door-knob {
+    position: absolute;
+
+    right: 9px;
+    top: 53px;
+
+    width: 8px;
+    height: 8px;
+
+    border-radius: 50%;
+
+    background: #facc15;
+}
+
+
+/* =========================
+   TREE
+========================= */
+
+.tree {
+    position: absolute;
+
+    left: 100px;
+    bottom: 90px;
+
+    width: 30px;
+    height: 130px;
+
+    background: #68452e;
+}
+
+.tree::before {
+    content: "";
+
+    position: absolute;
+
+    width: 140px;
+    height: 140px;
+
+    left: -55px;
+    top: -80px;
+
+    border-radius: 50%;
+
+    background: #2f7439;
+
+    box-shadow:
+        50px 20px #3b8442,
+        -30px 30px #397b3d;
+}
+
+
+/* =========================
+   PERSON
+========================= */
+
+.person {
+    position: absolute;
+
+    left: 180px;
+    bottom: 92px;
+
+    width: 45px;
+    height: 110px;
+}
+
+.head {
+    position: absolute;
+
+    width: 34px;
+    height: 34px;
+
+    left: 5px;
+    top: 0;
+
+    border-radius: 50%;
+
+    background: #e4a46d;
+}
+
+.body {
+    position: absolute;
+
+    width: 38px;
+    height: 58px;
+
+    left: 3px;
+    top: 31px;
+
+    border-radius: 9px;
+
+    background: #3b5ccc;
+}
+
+.leg {
+    position: absolute;
+
+    width: 12px;
+    height: 40px;
+
+    bottom: 0;
+
+    background: #27356f;
+}
+
+.leg.left {
+    left: 6px;
+}
+
+.leg.right {
+    right: 6px;
+}
+
+
+/* =========================
+   GLITCH OBJECT
+========================= */
+
+.glitch-object {
+    position: absolute;
+
+    cursor: pointer;
+
+    transition: .15s;
+}
+
+.glitch-object:hover {
+    filter:
+        drop-shadow(0 0 10px #fff)
+        brightness(1.2);
+}
+
+.glitch-label {
+    position: absolute;
+
+    bottom: 18px;
+
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    padding: 8px 15px;
+
+    border-radius: 999px;
+
+    background: rgba(0,0,0,.5);
+
+    backdrop-filter: blur(8px);
+
+    font-size: 12px;
+
+    color: rgba(255,255,255,.8);
+
+    pointer-events: none;
+}
+
+
+/* =========================
+   START / GAME OVER
+========================= */
+
+.overlay {
+    position: fixed;
+
+    inset: 0;
+
+    background: rgba(0,0,0,.72);
+
+    backdrop-filter: blur(10px);
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    z-index: 100;
+}
+
+.overlay.hidden {
+    display: none;
+}
+
+.card {
+    width: min(500px, 100%);
+
+    padding: 35px;
+
+    text-align: center;
+
+    border-radius: 28px;
+
+    background:
+        rgba(15,15,25,.96);
+
+    border:
+        1px solid rgba(255,255,255,.15);
+
+    box-shadow:
+        0 30px 100px rgba(0,0,0,.6);
+}
+
+.card-icon {
+    font-size: 65px;
+
+    margin-bottom: 10px;
+}
+
+.card h2 {
+    margin: 0 0 12px;
+
+    font-size: 32px;
+}
+
+.card p {
+    color: #aaaab5;
+
+    line-height: 1.6;
+}
+
+.start-button {
+    margin-top: 20px;
+
+    padding: 15px 30px;
+
+    border: none;
+
+    border-radius: 15px;
+
+    color: white;
+
+    background:
+        linear-gradient(
+            135deg,
+            #8b5cf6,
+            #ec4899
+        );
+
+    font-weight: 900;
+
+    font-size: 16px;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 10px 30px rgba(139,92,246,.25);
+
+    transition: .2s;
+}
+
+.start-button:hover {
+    transform: translateY(-3px) scale(1.03);
+}
+
+
+/* =========================
+   FEEDBACK
+========================= */
+
+.feedback {
+    position: fixed;
+
+    left: 50%;
+    top: 50%;
+
+    transform:
+        translate(-50%, -50%)
+        scale(.7);
+
+    opacity: 0;
+
+    pointer-events: none;
+
+    z-index: 200;
+
+    font-size: 40px;
+
+    font-weight: 900;
+
+    text-shadow:
+        0 5px 30px rgba(0,0,0,.5);
+
+    transition: .25s;
+}
+
+.feedback.show {
+    opacity: 1;
+
+    transform:
+        translate(-50%, -50%)
+        scale(1);
+}
+
+.feedback.correct {
+    color: #4ade80;
+}
+
+.feedback.wrong {
+    color: #f87171;
+}
+
+
+/* =========================
+   MOBILE
+========================= */
+
+@media(max-width:700px) {
+
+    body {
+        padding: 12px;
+    }
+
+    .hud {
+        grid-template-columns:
+            repeat(2, 1fr);
+    }
+
+    .scene {
+        min-height: 430px;
+        height: 62vh;
+    }
+
+    .house {
+        transform:
+            translateX(-50%)
+            scale(.78);
+    }
+
+    .tree {
+        left: 45px;
+        transform: scale(.75);
+        transform-origin: bottom;
+    }
+
+    .person {
+        left: 80px;
+        transform: scale(.8);
+        transform-origin: bottom;
+    }
+
+    .sun {
+        right: 35px;
+    }
+
+    .cloud2 {
+        left: 250px;
+    }
+}
+
+</style>
+</head>
+
+
+<body>
+
+<div class="game-container">
+
+    <div class="header">
+
+        <a class="back" href="/">
+            ← Back to MiniGame Hub
+        </a>
+
+        <div class="logo">
+            🧠 REALITY GLITCH
+        </div>
+
+        <h1>
+            Find the
+            <span class="gradient">
+                Glitch
+            </span>
+        </h1>
+
+        <p class="subtitle">
+            Something is wrong with reality. Can you find it?
+        </p>
+
+    </div>
+
+
+    <!-- HUD -->
+
+    <div class="hud">
+
+        <div class="stat">
+            <div class="stat-label">
+                Level
+            </div>
+
+            <div
+                class="stat-value"
+                id="level"
+            >
+                1
+            </div>
+        </div>
+
+
+        <div class="stat">
+            <div class="stat-label">
+                Score
+            </div>
+
+            <div
+                class="stat-value"
+                id="score"
+            >
+                0
+            </div>
+        </div>
+
+
+        <div class="stat">
+            <div class="stat-label">
+                Lives
+            </div>
+
+            <div
+                class="stat-value"
+                id="lives"
+            >
+                ❤️❤️❤️
+            </div>
+        </div>
+
+
+        <div class="stat">
+            <div class="stat-label">
+                Best
+            </div>
+
+            <div
+                class="stat-value"
+                id="best"
+            >
+                0
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- TIMER -->
+
+    <div class="timer-wrap">
+
+        <div
+            class="timer"
+            id="timer"
+        ></div>
+
+    </div>
+
+
+    <!-- SCENE -->
+
+    <div
+        class="scene"
+        id="scene"
+    >
+
+        <div class="sun"></div>
+
+        <div class="cloud cloud1"></div>
+        <div class="cloud cloud2"></div>
+
+        <div class="tree"></div>
+
+
+        <div class="house">
+
+            <div class="roof"></div>
+
+            <div class="window left"></div>
+
+            <div class="window right"></div>
+
+            <div class="door">
+
+                <div class="door-knob"></div>
+
+            </div>
+
+        </div>
+
+
+        <div class="person">
+
+            <div class="head"></div>
+
+            <div class="body"></div>
+
+            <div class="leg left"></div>
+
+            <div class="leg right"></div>
+
+        </div>
+
+
+        <div
+            class="glitch-label"
+            id="hint"
+        >
+            FIND WHAT DOESN'T BELONG
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- FEEDBACK -->
+
+<div
+    class="feedback"
+    id="feedback"
+>
+    ✓
+</div>
+
+
+<!-- START / GAME OVER -->
+
+<div
+    class="overlay"
+    id="overlay"
+>
+
+    <div class="card">
+
+        <div
+            class="card-icon"
+            id="overlayIcon"
+        >
+            🧠
+        </div>
+
+        <h2 id="overlayTitle">
+            Reality Glitch
+        </h2>
+
+        <p id="overlayText">
+            Something in every scene is impossible.
+            Find it before time runs out.
+        </p>
+
+        <button
+            class="start-button"
+            id="startButton"
+        >
+            START GAME
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- MUSIC -->
+
+<audio
+    id="gameMusic"
+    loop
+    preload="auto"
+>
+    <source
+        src="/sounds/menu.mp3"
+        type="audio/mpeg"
+    >
+</audio>
+
+
+<script>
+
+/* =====================================================
+   GAME SETTINGS
+===================================================== */
+
+const MAX_LIVES = 3;
+
+let level = 1;
+let score = 0;
+let lives = MAX_LIVES;
+
+let timer;
+let timeLeft;
+
+let gameRunning = false;
+
+let bestScore =
+    Number(
+        localStorage.getItem("glitchBest") || 0
+    );
+
+
+/* =====================================================
+   ELEMENTS
+===================================================== */
+
+const scene =
+    document.getElementById("scene");
+
+const timerBar =
+    document.getElementById("timer");
+
+const levelElement =
+    document.getElementById("level");
+
+const scoreElement =
+    document.getElementById("score");
+
+const livesElement =
+    document.getElementById("lives");
+
+const bestElement =
+    document.getElementById("best");
+
+const overlay =
+    document.getElementById("overlay");
+
+const overlayIcon =
+    document.getElementById("overlayIcon");
+
+const overlayTitle =
+    document.getElementById("overlayTitle");
+
+const overlayText =
+    document.getElementById("overlayText");
+
+const startButton =
+    document.getElementById("startButton");
+
+const feedback =
+    document.getElementById("feedback");
+
+
+bestElement.textContent =
+    bestScore;
+
+
+/* =====================================================
+   SOUND SYSTEM
+===================================================== */
+
+let audioContext;
+
+
+function getAudioContext() {
+
+    if (!audioContext) {
+
+        audioContext =
+            new (
+                window.AudioContext ||
+                window.webkitAudioContext
+            )();
+
+    }
+
+    if (
+        audioContext.state ===
+        "suspended"
+    ) {
+
+        audioContext.resume();
+
+    }
+
+    return audioContext;
+
+}
+
+
+function playTone(
+    frequency,
+    duration,
+    type = "sine",
+    volume = .12
+) {
+
+    try {
+
+        const ctx =
+            getAudioContext();
+
+        const oscillator =
+            ctx.createOscillator();
+
+        const gain =
+            ctx.createGain();
+
+
+        oscillator.type =
+            type;
+
+        oscillator.frequency.value =
+            frequency;
+
+
+        gain.gain.setValueAtTime(
+            volume,
+            ctx.currentTime
+        );
+
+        gain.gain.exponentialRampToValueAtTime(
+            .001,
+            ctx.currentTime + duration
+        );
+
+
+        oscillator.connect(gain);
+
+        gain.connect(
+            ctx.destination
+        );
+
+
+        oscillator.start();
+
+        oscillator.stop(
+            ctx.currentTime + duration
+        );
+
+    } catch (error) {}
+
+}
+
+
+function correctSound() {
+
+    playTone(
+        523.25,
+        .12,
+        "sine",
+        .15
+    );
+
+    setTimeout(() => {
+
+        playTone(
+            783.99,
+            .18,
+            "sine",
+            .15
+        );
+
+    }, 100);
+
+}
+
+
+function wrongSound() {
+
+    playTone(
+        160,
+        .25,
+        "sawtooth",
+        .12
+    );
+
+}
+
+
+function gameOverSound() {
+
+    playTone(
+        300,
+        .2,
+        "sawtooth",
+        .12
+    );
+
+    setTimeout(() => {
+
+        playTone(
+            180,
+            .4,
+            "sawtooth",
+            .12
+        );
+
+    }, 180);
+
+}
+
+
+/* =====================================================
+   MUSIC
+===================================================== */
+
+const music =
+    document.getElementById(
+        "gameMusic"
+    );
+
+
+let musicOn =
+    localStorage.getItem(
+        "musicOn"
+    ) === "true";
+
+
+function startMusic() {
+
+    if (!musicOn) {
+        return;
+    }
+
+    music.volume = .12;
+
+    music.play().catch(() => {});
+
+}
+
+
+/* Start after first user interaction */
+
+document.addEventListener(
+    "click",
+    function firstInteraction() {
+
+        startMusic();
+
+    },
+    { once: true }
+);
+
+
+/* =====================================================
+   GLITCH LEVELS
+===================================================== */
+
+const glitches = [
+
+    {
+        name: "Wrong Clock",
+        description:
+            "The clock has an impossible time.",
+        setup: function() {
+
+            createClock();
+
+        }
+    },
+
+    {
+        name: "Floating Object",
+        description:
+            "Something is floating when it shouldn't.",
+        setup: function() {
+
+            createFloatingRock();
+
+        }
+    },
+
+    {
+        name: "Wrong Shadow",
+        description:
+            "One object has the wrong shadow.",
+        setup: function() {
+
+            createWrongShadow();
+
+        }
+    },
+
+    {
+        name: "Upside Down Tree",
+        description:
+            "Nature isn't supposed to work like this.",
+        setup: function() {
+
+            createUpsideDownTree();
+
+        }
+    },
+
+    {
+        name: "Impossible Door",
+        description:
+            "Something is wrong with the door.",
+        setup: function() {
+
+            createImpossibleDoor();
+
+        }
+    },
+
+    {
+        name: "Giant Flower",
+        description:
+            "Something is far too big.",
+        setup: function() {
+
+            createGiantFlower();
+
+        }
+    },
+
+    {
+        name: "Flying Person",
+        description:
+            "Look carefully at the person.",
+        setup: function() {
+
+            createFlyingPerson();
+
+        }
+    },
+
+    {
+        name: "Moon in Daylight",
+        description:
+            "Something doesn't belong in this sky.",
+        setup: function() {
+
+            createMoon();
+
+        }
+    },
+
+    {
+        name: "Impossible Window",
+        description:
+            "One window breaks the rules.",
+        setup: function() {
+
+            createImpossibleWindow();
+
+        }
+    },
+
+    {
+        name: "Duplicate Sun",
+        description:
+            "There shouldn't be two suns.",
+        setup: function() {
+
+            createSecondSun();
+
+        }
+    }
+
+];
+
+
+/* =====================================================
+   CLEAR GLITCH
+===================================================== */
+
+function clearGlitch() {
+
+    document
+        .querySelectorAll(".glitch-object")
+        .forEach(
+            element => element.remove()
+        );
+
+}
+
+
+/* =====================================================
+   CREATE GLITCH OBJECT
+===================================================== */
+
+function createGlitchElement(
+    className = ""
+) {
+
+    const element =
+        document.createElement("div");
+
+    element.className =
+        "glitch-object " +
+        className;
+
+    element.dataset.glitch =
+        "true";
+
+    element.addEventListener(
+        "click",
+        handleGlitchClick
+    );
+
+    scene.appendChild(
+        element
+    );
+
+    return element;
+
+}
+
+
+/* =====================================================
+   CLOCK GLITCH
+===================================================== */
+
+function createClock() {
+
+    const clock =
+        createGlitchElement();
+
+    clock.style.left =
+        "70%";
+
+    clock.style.top =
+        "42%";
+
+    clock.style.width =
+        "110px";
+
+    clock.style.height =
+        "110px";
+
+    clock.style.borderRadius =
+        "50%";
+
+    clock.style.background =
+        "#f4f4f4";
+
+    clock.style.border =
+        "7px solid #333";
+
+    clock.style.boxShadow =
+        "0 5px 20px rgba(0,0,0,.3)";
+
+
+    clock.innerHTML = `
+        <div style="
+            position:absolute;
+            inset:10px;
+            border-radius:50%;
+            border:2px solid #999;
+        "></div>
+
+        <div style="
+            position:absolute;
+            left:50%;
+            top:50%;
+            width:4px;
+            height:38px;
+            background:#222;
+            transform-origin:50% 100%;
+            transform:translate(-50%,-100%) rotate(120deg);
+        "></div>
+
+        <div style="
+            position:absolute;
+            left:50%;
+            top:50%;
+            width:4px;
+            height:30px;
+            background:#222;
+            transform-origin:50% 100%;
+            transform:translate(-50%,-100%) rotate(20deg);
+        "></div>
+
+        <div style="
+            position:absolute;
+            inset:0;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            font-size:13px;
+            font-weight:bold;
+            color:#222;
+        ">
+            13:72
+        </div>
+    `;
+
+}
+
+
+/* =====================================================
+   FLOATING ROCK
+===================================================== */
+
+function createFloatingRock() {
+
+    const rock =
+        createGlitchElement();
+
+    rock.style.left =
+        "23%";
+
+    rock.style.top =
+        "34%";
+
+    rock.style.width =
+        "75px";
+
+    rock.style.height =
+        "55px";
+
+    rock.style.borderRadius =
+        "50% 40% 45% 35%";
+
+    rock.style.background =
+        "#686868";
+
+    rock.style.transform =
+        "rotate(-12deg)";
+
+}
+
+
+/* =====================================================
+   WRONG SHADOW
+===================================================== */
+
+function createWrongShadow() {
+
+    const shadow =
+        createGlitchElement();
+
+    shadow.style.left =
+        "66%";
+
+    shadow.style.bottom =
+        "78px";
+
+    shadow.style.width =
+        "110px";
+
+    shadow.style.height =
+        "35px";
+
+    shadow.style.background =
+        "rgba(0,0,0,.5)";
+
+    shadow.style.borderRadius =
+        "50%";
+
+    shadow.style.transform =
+        "translateX(100px)";
+
+    shadow.style.filter =
+        "blur(5px)";
+
+}
+
+
+/* =====================================================
+   UPSIDE DOWN TREE
+===================================================== */
+
+function createUpsideDownTree() {
+
+    const tree =
+        createGlitchElement();
+
+    tree.style.left =
+        "78%";
+
+    tree.style.top =
+        "120px";
+
+    tree.style.width =
+        "30px";
+
+    tree.style.height =
+        "120px";
+
+    tree.style.background =
+        "#68452e";
+
+    tree.style.transform =
+        "rotate(180deg)";
+
+    tree.style.transformOrigin =
+        "center";
+
+    tree.innerHTML = `
+        <div style="
+            position:absolute;
+            width:130px;
+            height:130px;
+            left:-50px;
+            top:-100px;
+            border-radius:50%;
+            background:#2f7439;
+            box-shadow:
+                40px 20px #3b8442,
+                -30px 25px #397b3d;
+        "></div>
+    `;
+
+}
+
+
+/* =====================================================
+   IMPOSSIBLE DOOR
+===================================================== */
+
+function createImpossibleDoor() {
+
+    const door =
+        createGlitchElement();
+
+    door.style.left =
+        "7%";
+
+    door.style.bottom =
+        "95px";
+
+    door.style.width =
+        "75px";
+
+    door.style.height =
+        "150px";
+
+    door.style.background =
+        "#6b4030";
+
+    door.style.border =
+        "5px solid #3f251c";
+
+    door.innerHTML = `
+        <div style="
+            position:absolute;
+            right:9px;
+            top:50%;
+            width:9px;
+            height:9px;
+            border-radius:50%;
+            background:#facc15;
+        "></div>
+
+        <div style="
+            position:absolute;
+            left:50%;
+            top:50%;
+            transform:translate(-50%,-50%) rotate(90deg);
+            font-size:11px;
+            white-space:nowrap;
+        ">
+            DOOR → WALL
+        </div>
+    `;
+
+}
+
+
+/* =====================================================
+   GIANT FLOWER
+===================================================== */
+
+function createGiantFlower() {
+
+    const flower =
+        createGlitchElement();
+
+    flower.style.left =
+        "87%";
+
+    flower.style.bottom =
+        "70px";
+
+    flower.style.width =
+        "110px";
+
+    flower.style.height =
+        "190px";
+
+    flower.innerHTML = `
+        <div style="
+            position:absolute;
+            bottom:0;
+            left:50%;
+            transform:translateX(-50%);
+            width:12px;
+            height:110px;
+            background:#39733b;
+        "></div>
+
+        <div style="
+            position:absolute;
+            top:0;
+            left:50%;
+            transform:translateX(-50%);
+            width:70px;
+            height:70px;
+            border-radius:50%;
+            background:#f472b6;
+            box-shadow:
+                35px 0 #f472b6,
+                -35px 0 #f472b6,
+                0 35px #f472b6,
+                0 -35px #f472b6;
+        "></div>
+    `;
+
+}
+
+
+/* =====================================================
+   FLYING PERSON
+===================================================== */
+
+function createFlyingPerson() {
+
+    const person =
+        createGlitchElement();
+
+    person.style.left =
+        "35%";
+
+    person.style.top =
+        "120px";
+
+    person.style.width =
+        "45px";
+
+    person.style.height =
+        "110px";
+
+    person.innerHTML = `
+        <div style="
+            width:34px;
+            height:34px;
+            margin-left:5px;
+            border-radius:50%;
+            background:#e4a46d;
+        "></div>
+
+        <div style="
+            width:38px;
+            height:58px;
+            margin-left:3px;
+            border-radius:9px;
+            background:#3b5ccc;
+        "></div>
+
+        <div style="
+            width:70px;
+            height:12px;
+            margin-left:-13px;
+            margin-top:-2px;
+            border-radius:50%;
+            background:rgba(0,0,0,.25);
+            filter:blur(5px);
+        "></div>
+    `;
+
+}
+
+
+/* =====================================================
+   MOON
+===================================================== */
+
+function createMoon() {
+
+    const moon =
+        createGlitchElement();
+
+    moon.style.left =
+        "48%";
+
+    moon.style.top =
+        "65px";
+
+    moon.style.width =
+        "75px";
+
+    moon.style.height =
+        "75px";
+
+    moon.style.borderRadius =
+        "50%";
+
+    moon.style.background =
+        "#eee";
+
+    moon.style.boxShadow =
+        "0 0 20px rgba(255,255,255,.8)";
+
+}
+
+
+/* =====================================================
+   IMPOSSIBLE WINDOW
+===================================================== */
+
+function createImpossibleWindow() {
+
+    const window =
+        createGlitchElement();
+
+    window.style.left =
+        "52%";
+
+    window.style.top =
+        "18%";
+
+    window.style.width =
+        "80px";
+
+    window.style.height =
+        "80px";
+
+    window.style.background =
+        "#171717";
+
+    window.style.border =
+        "6px solid #603d32";
+
+    window.style.boxShadow =
+        "inset 0 0 30px #000";
+
+    window.innerHTML = `
+        <div style="
+            width:100%;
+            height:100%;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            font-size:35px;
+        ">
+            🌌
+        </div>
+    `;
+
+}
+
+
+/* =====================================================
+   SECOND SUN
+===================================================== */
+
+function createSecondSun() {
+
+    const sun =
+        createGlitchElement();
+
+    sun.style.left =
+        "22%";
+
+    sun.style.top =
+        "45px";
+
+    sun.style.width =
+        "65px";
+
+    sun.style.height =
+        "65px";
+
+    sun.style.borderRadius =
+        "50%";
+
+    sun.style.background =
+        "#fff2a8";
+
+    sun.style.boxShadow =
+        "0 0 50px rgba(255,240,130,.8)";
+
+}
+
+
+/* =====================================================
+   GENERATE LEVEL
+===================================================== */
+
+function generateLevel() {
+
+    clearGlitch();
+
+    const index =
+        (level - 1) %
+        glitches.length;
+
+    const glitch =
+        glitches[index];
+
+    glitch.setup();
+
+    document.getElementById(
+        "hint"
+    ).textContent =
+        level >= 4
+            ? "LOOK VERY CAREFULLY..."
+            : "FIND WHAT DOESN'T BELONG";
+
+}
+
+
+/* =====================================================
+   TIMER
+===================================================== */
+
+function getTimeForLevel() {
+
+    return Math.max(
+        3.5,
+        8 - level * .25
+    );
+
+}
+
+
+function startTimer() {
+
+    clearInterval(timer);
+
+    const total =
+        getTimeForLevel();
+
+    timeLeft = total;
+
+    timerBar.style.width =
+        "100%";
+
+
+    const start =
+        Date.now();
+
+
+    timer =
+        setInterval(() => {
+
+            const elapsed =
+                (Date.now() - start) /
+                1000;
+
+            timeLeft =
+                total - elapsed;
+
+
+            const percentage =
+                Math.max(
+                    0,
+                    timeLeft / total * 100
+                );
+
+
+            timerBar.style.width =
+                percentage + "%";
+
+
+            if (timeLeft <= 0) {
+
+                clearInterval(timer);
+
+                wrongAnswer(
+                    true
+                );
+
+            }
+
+        }, 50);
+
+}
+
+
+/* =====================================================
+   HANDLE GLITCH CLICK
+===================================================== */
+
+function handleGlitchClick(event) {
+
+    event.stopPropagation();
+
+    if (!gameRunning) {
+        return;
+    }
+
+    clearInterval(timer);
+
+    correctSound();
+
+    showFeedback(
+        "✓ GLITCH FOUND!",
+        true
+    );
+
+
+    const timeBonus =
+        Math.max(
+            10,
+            Math.round(
+                timeLeft * 10
+            )
+        );
+
+
+    const points =
+        100 +
+        timeBonus +
+        level * 10;
+
+
+    score += points;
+
+    level++;
+
+
+    updateHUD();
+
+    setTimeout(() => {
+
+        if (
+            level > 20
+        ) {
+
+            endGame(true);
+
+        } else {
+
+            generateLevel();
+
+            startTimer();
+
+        }
+
+    }, 700);
+
+}
+
+
+/* =====================================================
+   WRONG ANSWER
+===================================================== */
+
+function wrongAnswer(
+    timeout = false
+) {
+
+    if (!gameRunning) {
+        return;
+    }
+
+    wrongSound();
+
+    lives--;
+
+    updateHUD();
+
+    showFeedback(
+        timeout
+            ? "⏱ TIME!"
+            : "✕ WRONG!",
+        false
+    );
+
+
+    if (lives <= 0) {
+
+        endGame(false);
+
+        return;
+
+    }
+
+
+    setTimeout(() => {
+
+        generateLevel();
+
+        startTimer();
+
+    }, 700);
+
+}
+
+
+/* Clicking empty scene = wrong */
+
+scene.addEventListener(
+    "click",
+    function(event) {
+
+        if (
+            event.target === scene &&
+            gameRunning
+        ) {
+
+            wrongAnswer();
+
+        }
+
+    }
+);
+
+
+/* =====================================================
+   FEEDBACK
+===================================================== */
+
+function showFeedback(
+    text,
+    correct
+) {
+
+    feedback.textContent =
+        text;
+
+    feedback.className =
+        "feedback show " +
+        (
+            correct
+                ? "correct"
+                : "wrong"
+        );
+
+
+    setTimeout(() => {
+
+        feedback.classList.remove(
+            "show"
+        );
+
+    }, 550);
+
+}
+
+
+/* =====================================================
+   HUD
+===================================================== */
+
+function updateHUD() {
+
+    levelElement.textContent =
+        level;
+
+    scoreElement.textContent =
+        score;
+
+    bestElement.textContent =
+        bestScore;
+
+
+    livesElement.textContent =
+        "❤️".repeat(lives) +
+        "🖤".repeat(
+            MAX_LIVES - lives
+        );
+
+}
+
+
+/* =====================================================
+   START GAME
+===================================================== */
+
+function startGame() {
+
+    getAudioContext();
+
+    startMusic();
+
+    level = 1;
+
+    score = 0;
+
+    lives = MAX_LIVES;
+
+    gameRunning = true;
+
+    overlay.classList.add(
+        "hidden"
+    );
+
+    updateHUD();
+
+    generateLevel();
+
+    startTimer();
+
+}
+
+
+/* =====================================================
+   END GAME
+===================================================== */
+
+function endGame(
+    victory = false
+) {
+
+    gameRunning = false;
+
+    clearInterval(timer);
+
+    clearGlitch();
+
+
+    if (score > bestScore) {
+
+        bestScore =
+            score;
+
+        localStorage.setItem(
+            "glitchBest",
+            bestScore
+        );
+
+    }
+
+
+    /*
+       MiniGame Hub integration
+    */
+
+    localStorage.setItem(
+        "glitchLastScore",
+        score
+    );
+
+
+    overlayIcon.textContent =
+        victory
+            ? "🏆"
+            : "💀";
+
+
+    overlayTitle.textContent =
+        victory
+            ? "Reality Master!"
+            : "Reality Broken";
+
+
+    overlayText.innerHTML =
+        victory
+
+            ? `
+                You survived all 20 levels! 🔥
+                <br><br>
+                Score:
+                <strong>${score}</strong>
+            `
+
+            : `
+                You reached level
+                <strong>${level}</strong>.
+                <br><br>
+                Score:
+                <strong>${score}</strong>
+                <br>
+                Best:
+                <strong>${bestScore}</strong>
+            `;
+
+
+    startButton.textContent =
+        "PLAY AGAIN";
+
+
+    overlay.classList.remove(
+        "hidden"
+    );
+
+
+    if (victory) {
+
+        correctSound();
+
+        setTimeout(
+            correctSound,
+            180
+        );
+
+    } else {
+
+        gameOverSound();
+
+    }
+
+
+    updateHUD();
+
+}
+
+
+/* =====================================================
+   START BUTTON
+===================================================== */
+
+startButton.addEventListener(
+    "click",
+    function(event) {
+
+        event.stopPropagation();
+
+        startGame();
+
+    }
+);
+
+
+/* =====================================================
+   KEYBOARD SUPPORT
+===================================================== */
+
+document.addEventListener(
+    "keydown",
+    function(event) {
+
+        if (
+            event.code === "Enter" &&
+            !gameRunning
+        ) {
+
+            startGame();
+
+        }
+
+    }
+);
+
+
+/* =====================================================
+   INITIALIZATION
+===================================================== */
+
+updateHUD();
+
+</script>
+
+</body>
+</html>
+```

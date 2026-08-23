@@ -1,0 +1,1772 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fake Phone — Case #1 📱</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    -webkit-tap-highlight-color:transparent;
+}
+
+body{
+    margin:0;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:Arial,sans-serif;
+    color:white;
+
+    background:
+        radial-gradient(circle at 20% 10%,#4c1d95 0,transparent 30%),
+        radial-gradient(circle at 90% 80%,#075985 0,transparent 30%),
+        #050509;
+
+    padding:20px;
+}
+
+.phone{
+    width:390px;
+    height:780px;
+    max-width:100%;
+    max-height:92vh;
+
+    background:#111116;
+    border:7px solid #24242c;
+    border-radius:48px;
+
+    box-shadow:
+        0 40px 100px rgba(0,0,0,.7),
+        0 0 60px rgba(139,92,246,.15);
+
+    overflow:hidden;
+    position:relative;
+}
+
+.notch{
+    position:absolute;
+    z-index:50;
+    top:0;
+    left:50%;
+    transform:translateX(-50%);
+
+    width:125px;
+    height:27px;
+
+    background:#050507;
+    border-radius:0 0 18px 18px;
+}
+
+.status{
+    height:42px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    padding:13px 22px 0;
+
+    font-size:12px;
+    color:#ddd;
+
+    background:#111116;
+}
+
+.screen{
+    height:calc(100% - 42px);
+    position:relative;
+    overflow:hidden;
+    background:#0e0e13;
+}
+
+.app{
+    position:absolute;
+    inset:0;
+    display:none;
+    overflow-y:auto;
+    padding-bottom:80px;
+}
+
+.app.active{
+    display:block;
+}
+
+.home{
+    padding:35px 20px;
+}
+
+.time{
+    font-size:58px;
+    font-weight:800;
+    letter-spacing:-3px;
+}
+
+.date{
+    color:#888894;
+    margin-top:-5px;
+    margin-bottom:35px;
+}
+
+.app-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:18px 10px;
+}
+
+.app-icon{
+    text-align:center;
+    cursor:pointer;
+}
+
+.app-icon .icon{
+    width:58px;
+    height:58px;
+    margin:auto;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    border-radius:17px;
+    font-size:28px;
+
+    background:linear-gradient(135deg,#6d28d9,#ec4899);
+
+    box-shadow:0 8px 20px rgba(0,0,0,.25);
+}
+
+.app-icon:nth-child(2) .icon{
+    background:linear-gradient(135deg,#2563eb,#06b6d4);
+}
+
+.app-icon:nth-child(3) .icon{
+    background:linear-gradient(135deg,#f97316,#ef4444);
+}
+
+.app-icon:nth-child(4) .icon{
+    background:linear-gradient(135deg,#16a34a,#22c55e);
+}
+
+.app-icon:nth-child(5) .icon{
+    background:linear-gradient(135deg,#9333ea,#6366f1);
+}
+
+.app-icon:nth-child(6) .icon{
+    background:linear-gradient(135deg,#0891b2,#2563eb);
+}
+
+.app-icon span{
+    display:block;
+    margin-top:7px;
+    font-size:11px;
+    color:#ddd;
+}
+
+.home-warning{
+    margin-top:40px;
+    padding:17px;
+
+    border-radius:18px;
+
+    background:rgba(239,68,68,.08);
+    border:1px solid rgba(239,68,68,.2);
+
+    color:#fca5a5;
+    font-size:12px;
+    line-height:1.5;
+}
+
+.app-header{
+    position:sticky;
+    top:0;
+    z-index:10;
+
+    display:flex;
+    align-items:center;
+    gap:15px;
+
+    padding:18px;
+
+    background:rgba(14,14,19,.94);
+    backdrop-filter:blur(15px);
+
+    border-bottom:1px solid rgba(255,255,255,.08);
+}
+
+.back{
+    width:35px;
+    height:35px;
+
+    border:0;
+    border-radius:50%;
+
+    background:rgba(255,255,255,.08);
+    color:white;
+
+    cursor:pointer;
+    font-size:18px;
+}
+
+.app-header h2{
+    margin:0;
+    font-size:20px;
+}
+
+.message{
+    margin:12px 15px;
+    padding:14px;
+
+    border-radius:17px;
+
+    background:#1b1b23;
+    border:1px solid rgba(255,255,255,.06);
+}
+
+.message.you{
+    margin-left:65px;
+    background:#5630a8;
+}
+
+.message-name{
+    font-size:11px;
+    color:#a78bfa;
+    font-weight:bold;
+    margin-bottom:6px;
+}
+
+.message-text{
+    font-size:14px;
+    line-height:1.45;
+}
+
+.message-time{
+    text-align:right;
+    color:#777;
+    font-size:10px;
+    margin-top:7px;
+}
+
+.call{
+    display:flex;
+    align-items:center;
+    gap:15px;
+
+    padding:17px;
+    margin:10px 15px;
+
+    border-radius:18px;
+    background:#19191f;
+}
+
+.call-icon{
+    width:45px;
+    height:45px;
+
+    border-radius:50%;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    background:rgba(74,222,128,.12);
+
+    font-size:20px;
+}
+
+.call-info{
+    flex:1;
+}
+
+.call-name{
+    font-weight:bold;
+}
+
+.call-time{
+    color:#777;
+    font-size:11px;
+    margin-top:4px;
+}
+
+.photo{
+    margin:15px;
+    border-radius:20px;
+    min-height:170px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    text-align:center;
+
+    background:
+        linear-gradient(
+            135deg,
+            #17172a,
+            #302050,
+            #102b35
+        );
+
+    border:1px solid rgba(255,255,255,.08);
+
+    font-size:50px;
+}
+
+.photo small{
+    display:block;
+    font-size:12px;
+    color:#aaa;
+    margin-top:8px;
+}
+
+.note{
+    margin:15px;
+    padding:20px;
+
+    border-radius:18px;
+
+    background:#242018;
+    color:#eee;
+
+    border:1px solid rgba(250,204,21,.15);
+
+    line-height:1.6;
+    font-size:14px;
+}
+
+.browser-bar{
+    margin:15px;
+    padding:12px 15px;
+
+    border-radius:15px;
+
+    background:#1c1c23;
+    color:#888;
+
+    font-size:12px;
+}
+
+.website{
+    margin:15px;
+    padding:20px;
+
+    border-radius:18px;
+
+    background:#181820;
+    border:1px solid rgba(255,255,255,.07);
+}
+
+.website h3{
+    margin-top:0;
+    color:#a78bfa;
+}
+
+.website p{
+    color:#aaa;
+    line-height:1.6;
+    font-size:13px;
+}
+
+.clue{
+    display:inline-block;
+
+    padding:6px 9px;
+    margin:4px;
+
+    border-radius:999px;
+
+    background:rgba(74,222,128,.1);
+    border:1px solid rgba(74,222,128,.2);
+
+    color:#86efac;
+
+    font-size:10px;
+    font-weight:bold;
+}
+
+.bottom{
+    position:absolute;
+    bottom:0;
+    left:0;
+    right:0;
+
+    height:65px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    background:rgba(10,10,14,.95);
+    border-top:1px solid rgba(255,255,255,.08);
+}
+
+.home-button{
+    width:46px;
+    height:46px;
+
+    border-radius:50%;
+
+    background:#eee;
+    border:0;
+
+    cursor:pointer;
+}
+
+.game-info{
+    position:fixed;
+    top:18px;
+    left:18px;
+
+    z-index:100;
+
+    padding:12px 15px;
+
+    border-radius:15px;
+
+    background:rgba(15,15,23,.8);
+    backdrop-filter:blur(15px);
+
+    border:1px solid rgba(255,255,255,.1);
+
+    font-size:12px;
+}
+
+.lives{
+    color:#f87171;
+    font-size:17px;
+}
+
+#musicButton{
+    position:fixed;
+    right:20px;
+    bottom:20px;
+
+    width:52px;
+    height:52px;
+
+    border-radius:50%;
+    border:1px solid rgba(255,255,255,.15);
+
+    background:rgba(255,255,255,.1);
+    color:white;
+
+    font-size:21px;
+    cursor:pointer;
+
+    z-index:200;
+}
+
+#caseOverlay{
+    position:fixed;
+    inset:0;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    background:rgba(0,0,0,.75);
+    backdrop-filter:blur(10px);
+
+    z-index:150;
+
+    padding:20px;
+}
+
+.case-box{
+    width:420px;
+    max-width:100%;
+
+    padding:28px;
+
+    border-radius:25px;
+
+    background:#12121a;
+
+    border:1px solid rgba(255,255,255,.13);
+
+    box-shadow:0 30px 100px rgba(0,0,0,.6);
+}
+
+.case-box h1{
+    margin-top:0;
+    font-size:27px;
+}
+
+.case-box p{
+    color:#aaa;
+    line-height:1.6;
+    font-size:14px;
+}
+
+.start{
+    width:100%;
+    padding:14px;
+
+    border:0;
+    border-radius:15px;
+
+    background:linear-gradient(90deg,#7c3aed,#ec4899);
+
+    color:white;
+    font-weight:bold;
+
+    cursor:pointer;
+}
+
+.choice-box{
+    position:fixed;
+    inset:0;
+
+    display:none;
+    align-items:center;
+    justify-content:center;
+
+    z-index:120;
+
+    background:rgba(0,0,0,.78);
+    backdrop-filter:blur(8px);
+
+    padding:20px;
+}
+
+.choice-box.show{
+    display:flex;
+}
+
+.choice{
+    width:500px;
+    max-width:100%;
+
+    padding:25px;
+
+    border-radius:25px;
+
+    background:#15151e;
+    border:1px solid rgba(255,255,255,.12);
+}
+
+.choice h2{
+    margin-top:0;
+}
+
+.answers{
+    display:grid;
+    gap:10px;
+    margin-top:18px;
+}
+
+.answer{
+    padding:14px;
+
+    border:1px solid rgba(255,255,255,.1);
+    border-radius:14px;
+
+    background:rgba(255,255,255,.06);
+    color:white;
+
+    cursor:pointer;
+    text-align:left;
+
+    transition:.2s;
+}
+
+.answer:hover{
+    background:rgba(139,92,246,.2);
+    border-color:#8b5cf6;
+}
+
+.result{
+    text-align:center;
+}
+
+.result-icon{
+    font-size:65px;
+    margin-bottom:10px;
+}
+
+.result h2{
+    font-size:27px;
+}
+
+.result p{
+    color:#aaa;
+    line-height:1.6;
+}
+
+.restart{
+    width:100%;
+    padding:13px;
+
+    border:0;
+    border-radius:14px;
+
+    background:#7c3aed;
+    color:white;
+
+    cursor:pointer;
+    font-weight:bold;
+}
+
+@media(max-width:600px){
+    body{
+        padding:0;
+    }
+
+    .phone{
+        width:100%;
+        height:100vh;
+        max-height:none;
+        border-width:0;
+        border-radius:0;
+    }
+
+    .game-info{
+        top:8px;
+        left:8px;
+    }
+
+    #musicButton{
+        right:12px;
+        bottom:12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="game-info">
+    ❤️ Lives:
+    <span class="lives" id="lives">❤️❤️❤️</span>
+    &nbsp; | &nbsp;
+    🔎 Clues:
+    <span id="clueCount">0</span>/5
+</div>
+
+<button id="musicButton">🔇</button>
+
+<div class="phone">
+
+    <div class="notch"></div>
+
+    <div class="status">
+        <span id="statusTime">3:00</span>
+        <span>● ● ● 🔋</span>
+    </div>
+
+    <div class="screen">
+
+        <!-- HOME -->
+
+        <div class="app active" id="home">
+
+            <div class="home">
+
+                <div class="time" id="homeTime">
+                    3:00
+                </div>
+
+                <div class="date">
+                    Tuesday, October 14
+                </div>
+
+                <div class="app-grid">
+
+                    <div class="app-icon" onclick="openApp('messages')">
+                        <div class="icon">💬</div>
+                        <span>Messages</span>
+                    </div>
+
+                    <div class="app-icon" onclick="openApp('calls')">
+                        <div class="icon">📞</div>
+                        <span>Calls</span>
+                    </div>
+
+                    <div class="app-icon" onclick="openApp('gallery')">
+                        <div class="icon">🖼️</div>
+                        <span>Gallery</span>
+                    </div>
+
+                    <div class="app-icon" onclick="openApp('notes')">
+                        <div class="icon">📝</div>
+                        <span>Notes</span>
+                    </div>
+
+                    <div class="app-icon" onclick="openApp('browser')">
+                        <div class="icon">🌐</div>
+                        <span>Browser</span>
+                    </div>
+
+                    <div class="app-icon" onclick="showFinalQuestion()">
+                        <div class="icon">🔍</div>
+                        <span>Investigate</span>
+                    </div>
+
+                </div>
+
+                <div class="home-warning">
+                    ⚠️ <strong>Unknown Phone</strong><br><br>
+                    This phone belonged to Alex Morgan.
+                    He disappeared last night.
+                    Someone has been using this phone after
+                    his disappearance.
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- MESSAGES -->
+
+        <div class="app" id="messages">
+
+            <div class="app-header">
+                <button class="back" onclick="goHome()">‹</button>
+                <h2>💬 Messages</h2>
+            </div>
+
+            <div class="message">
+
+                <div class="message-name">
+                    Sarah
+                </div>
+
+                <div class="message-text">
+                    Alex, where are you? You said you'd
+                    meet me at 11:30.
+                </div>
+
+                <div class="message-time">
+                    22:48
+                </div>
+
+            </div>
+
+            <div class="message you">
+
+                <div class="message-name">
+                    Alex
+                </div>
+
+                <div class="message-text">
+                    Don't come to the old station.
+                    Someone is following me.
+                </div>
+
+                <div class="message-time">
+                    23:02
+                </div>
+
+            </div>
+
+            <div class="message">
+
+                <div class="message-name">
+                    Unknown Number
+                </div>
+
+                <div class="message-text">
+                    You should have stayed out of this.
+                </div>
+
+                <div class="message-time">
+                    23:17
+                </div>
+
+            </div>
+
+            <div class="message">
+
+                <div class="message-name">
+                    Sarah
+                </div>
+
+                <div class="message-text">
+                    I saw someone wearing a red jacket
+                    near the station.
+                </div>
+
+                <div class="message-time">
+                    23:21
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- CALLS -->
+
+        <div class="app" id="calls">
+
+            <div class="app-header">
+                <button class="back" onclick="goHome()">‹</button>
+                <h2>📞 Recent Calls</h2>
+            </div>
+
+            <div class="call">
+
+                <div class="call-icon">↙️</div>
+
+                <div class="call-info">
+                    <div class="call-name">
+                        Sarah
+                    </div>
+
+                    <div class="call-time">
+                        Incoming · 22:51
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="call">
+
+                <div class="call-icon">↗️</div>
+
+                <div class="call-info">
+                    <div class="call-name">
+                        Unknown
+                    </div>
+
+                    <div class="call-time">
+                        Outgoing · 23:05
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="call">
+
+                <div class="call-icon">↙️</div>
+
+                <div class="call-info">
+                    <div class="call-name">
+                        Sarah
+                    </div>
+
+                    <div class="call-time">
+                        Incoming · 23:08
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="call">
+
+                <div class="call-icon">📵</div>
+
+                <div class="call-info">
+                    <div class="call-name">
+                        Unknown
+                    </div>
+
+                    <div class="call-time">
+                        Missed · 23:16
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- GALLERY -->
+
+        <div class="app" id="gallery">
+
+            <div class="app-header">
+                <button class="back" onclick="goHome()">‹</button>
+                <h2>🖼️ Gallery</h2>
+            </div>
+
+            <div class="photo">
+                🚉
+                <div>
+                    <small>
+                        Old Station — 22:37
+                    </small>
+                </div>
+            </div>
+
+            <div class="photo">
+                🌃
+                <div>
+                    <small>
+                        Station Parking — 22:44
+                    </small>
+                </div>
+            </div>
+
+            <div class="photo">
+                🧍‍♂️🔴
+                <div>
+                    <small>
+                        Unknown — 23:01
+                    </small>
+                </div>
+            </div>
+
+            <div class="photo">
+                🚗
+                <div>
+                    <small>
+                        Car — 23:04
+                    </small>
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- NOTES -->
+
+        <div class="app" id="notes">
+
+            <div class="app-header">
+                <button class="back" onclick="goHome()">‹</button>
+                <h2>📝 Notes</h2>
+            </div>
+
+            <div class="note">
+
+                <strong>Things I know:</strong>
+
+                <br><br>
+
+                1. Someone knows about the station.
+
+                <br><br>
+
+                2. The person following me
+                wears something red.
+
+                <br><br>
+
+                3. Don't trust the obvious answer.
+
+                <br><br>
+
+                4. If something happens,
+                check the time.
+
+                <br><br>
+
+                <strong>
+                    23:05 — call from unknown.
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- BROWSER -->
+
+        <div class="app" id="browser">
+
+            <div class="app-header">
+                <button class="back" onclick="goHome()">‹</button>
+                <h2>🌐 Browser</h2>
+            </div>
+
+            <div class="browser-bar">
+                🔒 localnews.example
+            </div>
+
+            <div class="website">
+
+                <h3>
+                    OLD STATION CLOSED
+                </h3>
+
+                <p>
+                    The city's old railway station has
+                    been abandoned since 2018.
+                </p>
+
+                <p>
+                    Security cameras around the
+                    station were reported offline
+                    between <strong>22:50 and 23:20</strong>.
+                </p>
+
+                <p>
+                    Police confirmed that the parking
+                    entrance can only be opened with
+                    a physical key.
+                </p>
+
+                <span class="clue">
+                    CAMERA OFFLINE
+                </span>
+
+                <span class="clue">
+                    22:50–23:20
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="bottom">
+            <button class="home-button" onclick="goHome()"></button>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- CASE INTRO -->
+
+<div id="caseOverlay">
+
+    <div class="case-box">
+
+        <h1>📱 Case #1</h1>
+
+        <h2>The Missing Person</h2>
+
+        <p>
+            Alex Morgan disappeared last night.
+            His phone was found near the old railway
+            station.
+        </p>
+
+        <p>
+            Nobody knows what happened.
+            Search through the phone and find the
+            clues.
+        </p>
+
+        <p>
+            You have <strong>3 lives</strong>.
+            Be careful with your final answer.
+        </p>
+
+        <button class="start" onclick="startGame()">
+            🔎 START INVESTIGATION
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- FINAL QUESTION -->
+
+<div class="choice-box" id="choiceOverlay">
+
+    <div class="choice">
+
+        <div id="question">
+
+            <h2>🔎 Final Investigation</h2>
+
+            <p>
+                You found several clues.
+                Who was most likely responsible
+                for Alex's disappearance?
+            </p>
+
+            <div class="answers">
+
+                <button class="answer"
+                    onclick="answer('sarah')">
+                    👩 Sarah
+                </button>
+
+                <button class="answer"
+                    onclick="answer('unknown')">
+                    🕵️ The Unknown Caller
+                </button>
+
+                <button class="answer"
+                    onclick="answer('alex')">
+                    🧍 Alex himself
+                </button>
+
+                <button class="answer"
+                    onclick="answer('nobody')">
+                    🚉 Nobody — it was an accident
+                </button>
+
+            </div>
+
+        </div>
+
+        <div id="result" class="result" style="display:none">
+
+            <div class="result-icon" id="resultIcon">
+                🏆
+            </div>
+
+            <h2 id="resultTitle"></h2>
+
+            <p id="resultText"></p>
+
+            <button class="restart" onclick="location.reload()">
+                🔄 PLAY AGAIN
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<audio id="menuMusic" loop preload="auto">
+    <source src="/sounds/menu.mp3" type="audio/mpeg">
+</audio>
+
+
+<script>
+
+/* =========================================
+   GAME VARIABLES
+========================================= */
+
+let lives = 3;
+
+let clues = new Set();
+
+let started = false;
+
+let startTime = 0;
+
+let musicOn =
+    localStorage.getItem("musicOn") === "true";
+
+
+/* =========================================
+   ELEMENTS
+========================================= */
+
+const music =
+    document.getElementById("menuMusic");
+
+const musicButton =
+    document.getElementById("musicButton");
+
+
+/* =========================================
+   SOUND EFFECTS
+========================================= */
+
+let audioContext = null;
+
+function getAudioContext(){
+
+    if(!audioContext){
+
+        audioContext =
+            new (
+                window.AudioContext ||
+                window.webkitAudioContext
+            )();
+
+    }
+
+    return audioContext;
+}
+
+
+function beep(
+    frequency = 600,
+    duration = .08,
+    type = "sine",
+    volume = .08
+){
+
+    try{
+
+        const ctx =
+            getAudioContext();
+
+        if(ctx.state === "suspended"){
+            ctx.resume();
+        }
+
+        const osc =
+            ctx.createOscillator();
+
+        const gain =
+            ctx.createGain();
+
+        osc.type = type;
+
+        osc.frequency.value =
+            frequency;
+
+        gain.gain.setValueAtTime(
+            volume,
+            ctx.currentTime
+        );
+
+        gain.gain.exponentialRampToValueAtTime(
+            .001,
+            ctx.currentTime + duration
+        );
+
+        osc.connect(gain);
+
+        gain.connect(ctx.destination);
+
+        osc.start();
+
+        osc.stop(
+            ctx.currentTime + duration
+        );
+
+    }catch(e){}
+
+}
+
+
+function successSound(){
+
+    beep(523,.12,"sine",.12);
+
+    setTimeout(
+        () => beep(659,.12,"sine",.12),
+        100
+    );
+
+    setTimeout(
+        () => beep(784,.18,"sine",.12),
+        200
+    );
+
+}
+
+
+function errorSound(){
+
+    beep(180,.2,"sawtooth",.09);
+
+}
+
+
+function notificationSound(){
+
+    beep(880,.07,"sine",.08);
+
+    setTimeout(
+        () => beep(1175,.12,"sine",.08),
+        80
+    );
+
+}
+
+
+/* =========================================
+   MUSIC
+========================================= */
+
+function updateMusicButton(){
+
+    musicButton.textContent =
+        musicOn ? "🔊" : "🔇";
+
+}
+
+
+function startMusic(){
+
+    if(!musicOn){
+        return;
+    }
+
+    music.volume = .25;
+
+    music.play().catch(() => {});
+
+}
+
+
+function enableAudio(){
+
+    try{
+
+        const ctx =
+            getAudioContext();
+
+        if(ctx.state === "suspended"){
+            ctx.resume();
+        }
+
+    }catch(e){}
+
+    startMusic();
+
+}
+
+
+document.addEventListener(
+    "click",
+    enableAudio,
+    {once:true}
+);
+
+
+musicButton.addEventListener(
+    "click",
+    function(){
+
+        if(music.paused){
+
+            musicOn = true;
+
+            music.volume = .25;
+
+            music.play().catch(() => {});
+
+        }else{
+
+            musicOn = false;
+
+            music.pause();
+
+        }
+
+        localStorage.setItem(
+            "musicOn",
+            musicOn
+        );
+
+        updateMusicButton();
+
+    }
+);
+
+
+/* =========================================
+   START GAME
+========================================= */
+
+function startGame(){
+
+    document
+        .getElementById("caseOverlay")
+        .style.display = "none";
+
+    started = true;
+
+    startTime = Date.now();
+
+    notificationSound();
+
+    startMusic();
+
+}
+
+
+/* =========================================
+   PHONE NAVIGATION
+========================================= */
+
+function openApp(id){
+
+    document
+        .querySelectorAll(".app")
+        .forEach(app => {
+            app.classList.remove("active");
+        });
+
+    const app =
+        document.getElementById(id);
+
+    if(app){
+
+        app.classList.add("active");
+
+        beep(520,.06,"sine",.05);
+
+        registerClue(id);
+
+    }
+
+}
+
+
+function goHome(){
+
+    document
+        .querySelectorAll(".app")
+        .forEach(app => {
+            app.classList.remove("active");
+        });
+
+    document
+        .getElementById("home")
+        .classList.add("active");
+
+    beep(400,.05,"sine",.04);
+
+}
+
+
+/* =========================================
+   CLUES
+========================================= */
+
+function registerClue(app){
+
+    let clue = null;
+
+    if(app === "messages"){
+        clue = "messages";
+    }
+
+    if(app === "calls"){
+        clue = "calls";
+    }
+
+    if(app === "gallery"){
+        clue = "gallery";
+    }
+
+    if(app === "notes"){
+        clue = "notes";
+    }
+
+    if(app === "browser"){
+        clue = "browser";
+    }
+
+    if(!clue){
+        return;
+    }
+
+    if(!clues.has(clue)){
+
+        clues.add(clue);
+
+        document.getElementById(
+            "clueCount"
+        ).textContent =
+            clues.size;
+
+        successSound();
+
+    }
+
+}
+
+
+/* =========================================
+   LIVES
+========================================= */
+
+function updateLives(){
+
+    let text = "";
+
+    for(let i=0;i<3;i++){
+
+        text +=
+            i < lives
+                ? "❤️"
+                : "🖤";
+
+    }
+
+    document.getElementById(
+        "lives"
+    ).textContent = text;
+
+}
+
+
+function loseLife(){
+
+    lives--;
+
+    updateLives();
+
+    errorSound();
+
+    if(lives <= 0){
+
+        showGameOver();
+
+    }
+
+}
+
+
+/* =========================================
+   FINAL QUESTION
+========================================= */
+
+function showFinalQuestion(){
+
+    if(clues.size < 3){
+
+        alert(
+            "You don't have enough information yet. Investigate more apps first!"
+        );
+
+        errorSound();
+
+        return;
+
+    }
+
+    document
+        .getElementById("choiceOverlay")
+        .classList.add("show");
+
+    beep(700,.1,"sine",.08);
+
+}
+
+
+/* =========================================
+   ANSWERS
+========================================= */
+
+function answer(choice){
+
+    if(choice === "unknown"){
+
+        finishGame(
+            true,
+            "🕵️",
+            "CASE SOLVED",
+            "The unknown caller was the person following Alex. The clues from the messages, calls, gallery and station report all point to the same person."
+        );
+
+        return;
+
+    }
+
+    loseLife();
+
+    if(lives <= 0){
+        return;
+    }
+
+    alert(
+        "❌ That doesn't fit all the clues. You lost a life."
+    );
+
+}
+
+
+/* =========================================
+   GAME FINISH
+========================================= */
+
+function finishGame(
+    won,
+    icon,
+    title,
+    text
+){
+
+    const elapsed =
+        Math.floor(
+            (Date.now() - startTime) / 1000
+        );
+
+    const best =
+        Number(
+            localStorage.getItem(
+                "fakephoneBest"
+            ) || 9999
+        );
+
+    if(won && elapsed < best){
+
+        localStorage.setItem(
+            "fakephoneBest",
+            elapsed
+        );
+
+    }
+
+    if(won){
+
+        successSound();
+
+        localStorage.setItem(
+            "fakePhoneCompleted",
+            "true"
+        );
+
+        unlockFakePhoneAchievement();
+
+    }
+
+    document.getElementById(
+        "question"
+    ).style.display = "none";
+
+    document.getElementById(
+        "result"
+    ).style.display = "block";
+
+    document.getElementById(
+        "resultIcon"
+    ).textContent = icon;
+
+    document.getElementById(
+        "resultTitle"
+    ).textContent = title;
+
+    document.getElementById(
+        "resultText"
+    ).textContent =
+        text +
+        " Time: " +
+        elapsed +
+        " seconds.";
+
+}
+
+
+/* =========================================
+   GAME OVER
+========================================= */
+
+function showGameOver(){
+
+    document
+        .getElementById("choiceOverlay")
+        .classList.add("show");
+
+    document.getElementById(
+        "question"
+    ).style.display = "none";
+
+    document.getElementById(
+        "result"
+    ).style.display = "block";
+
+    document.getElementById(
+        "resultIcon"
+    ).textContent = "💀";
+
+    document.getElementById(
+        "resultTitle"
+    ).textContent =
+        "CASE FAILED";
+
+    document.getElementById(
+        "resultText"
+    ).textContent =
+        "You ran out of lives. The mystery remains unsolved.";
+
+}
+
+
+/* =========================================
+   ACHIEVEMENT
+========================================= */
+
+function unlockFakePhoneAchievement(){
+
+    let unlocked =
+        JSON.parse(
+            localStorage.getItem(
+                "achievements"
+            ) || "[]"
+        );
+
+    if(
+        !unlocked.includes(
+            "fake_phone"
+        )
+    ){
+
+        unlocked.push(
+            "fake_phone"
+        );
+
+        localStorage.setItem(
+            "achievements",
+            JSON.stringify(unlocked)
+        );
+
+    }
+
+}
+
+
+/* =========================================
+   GAME COUNT
+========================================= */
+
+function countGame(){
+
+    let played =
+        Number(
+            localStorage.getItem(
+                "gamesPlayed"
+            ) || 0
+        );
+
+    played++;
+
+    localStorage.setItem(
+        "gamesPlayed",
+        played
+    );
+
+}
+
+
+/* =========================================
+   CLOCK
+========================================= */
+
+function updateClock(){
+
+    const now =
+        new Date();
+
+    const hours =
+        String(
+            now.getHours()
+        ).padStart(2,"0");
+
+    const minutes =
+        String(
+            now.getMinutes()
+        ).padStart(2,"0");
+
+    document.getElementById(
+        "statusTime"
+    ).textContent =
+        hours + ":" + minutes;
+
+}
+
+
+setInterval(
+    updateClock,
+    1000
+);
+
+updateClock();
+
+
+/* =========================================
+   INITIALIZE
+========================================= */
+
+updateMusicButton();
+
+countGame();
+
+</script>
+
+</body>
+</html>
+```
