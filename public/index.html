@@ -520,6 +520,28 @@ footer strong{color:#c4b5fd}
     .profile-stats{grid-template-columns:repeat(3,1fr)}
 }
 
+
+/* =========================
+   ULTIMATE HOMEPAGE UPGRADE
+========================= */
+.home-hub{display:grid;grid-template-columns:1.35fr .65fr;gap:18px;margin:0 0 30px}
+.hub-card{position:relative;overflow:hidden;padding:23px;border-radius:25px;background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.11);backdrop-filter:blur(18px)}
+.hub-card:before{content:"";position:absolute;width:220px;height:220px;right:-120px;top:-120px;border-radius:50%;background:rgba(236,72,153,.14);filter:blur(25px)}
+.hub-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.hub-top h2{margin:0;font-size:20px}.hub-label{font-size:10px;font-weight:900;letter-spacing:1.3px;color:#f9a8d4;text-transform:uppercase}
+.mission-big{display:flex;align-items:center;gap:15px;padding:15px;border-radius:18px;background:linear-gradient(110deg,rgba(139,92,246,.14),rgba(236,72,153,.07));border:1px solid rgba(167,139,250,.2)}
+.mission-big .mi{font-size:38px;animation:missionFloat 2s ease-in-out infinite}.mission-big strong{display:block;font-size:16px}.mission-big span{display:block;color:#9999a5;font-size:12px;margin-top:4px}.mission-reward{margin-left:auto;color:#facc15;font-weight:900;font-size:12px;white-space:nowrap}
+.hub-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.hub-btn{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.07);border-radius:12px;padding:10px 13px;color:#fff;cursor:pointer;font-weight:800;transition:.2s}.hub-btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.12)}.hub-btn.main{background:linear-gradient(90deg,#7c3aed,#db2777);border:0}
+
+.activity{display:flex;align-items:center;gap:10px;margin-top:14px;padding:10px 12px;border-radius:13px;background:rgba(255,255,255,.035);color:#9999a5;font-size:12px}.activity-dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 12px #4ade80;animation:livePulse 1s infinite}.activity strong{color:#ddd6fe}
+.mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.mini-tile{padding:12px;border-radius:15px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07)}.mini-tile b{display:block;font-size:18px}.mini-tile span{font-size:10px;color:#858590}.section-divider{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);margin:8px 0 28px}
+@keyframes missionFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-7px) rotate(4deg)}}
+@keyframes orbPulse{0%,100%{transform:scale(1);box-shadow:0 0 35px rgba(139,92,246,.35)}50%{transform:scale(1.06);box-shadow:0 0 55px rgba(236,72,153,.35)}}
+@keyframes livePulse{0%,100%{opacity:1}50%{opacity:.35}}
+@media(max-width:800px){.home-hub{grid-template-columns:1fr}.mini-grid{grid-template-columns:repeat(3,1fr)}}
+
+
+/* EXTREME FUN */
+.fun-zone{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin:18px 0}.fun-card{position:relative;overflow:hidden;padding:22px;border-radius:24px;background:linear-gradient(135deg,rgba(139,92,246,.18),rgba(236,72,153,.12),rgba(56,189,248,.08));border:1px solid rgba(255,255,255,.12);box-shadow:0 20px 60px rgba(0,0,0,.2)}.fun-card h2{margin:0 0 6px}.fun-card p{color:#aaaab5;margin:0 0 15px}.random-event{font-size:22px;font-weight:900;margin:12px 0}.event-btn{border:0;border-radius:13px;padding:11px 16px;background:linear-gradient(90deg,#8b5cf6,#ec4899);color:#fff;font-weight:900;cursor:pointer}.coin-machine{display:flex;align-items:center;justify-content:center;gap:12px;font-size:38px;margin:10px 0}.coin-machine span{font-size:13px;color:#aaaab5}.pulse{animation:pulseFun 1.4s infinite}@keyframes pulseFun{50%{transform:scale(1.06);filter:drop-shadow(0 0 20px rgba(244,114,182,.5))}}@media(max-width:800px){.fun-zone{grid-template-columns:1fr}}
 </style>
 </head>
 
@@ -528,7 +550,7 @@ footer strong{color:#c4b5fd}
 
 <header class="hero">
     <div class="logo">🎮 MINIGAME HUB</div>
-    <h1>Play. <span class="gradient">Compete.</span></h1>
+    <h1><span class="gradient">MiNi GaMe HuB</span></h1>
     <p class="subtitle">Quick games. High scores. Zero boredom. 🔥</p>
     <div class="hero-actions">
         <a class="hero-btn primary" href="#games">🎮 PLAY NOW</a>
@@ -578,6 +600,46 @@ footer strong{color:#c4b5fd}
   </div>
 </div>
 </section>
+
+
+
+
+<section class="section">
+<div class="fun-zone">
+  <div class="fun-card">
+    <div class="hub-label">🪙 COIN FLIP</div>
+    <h2>Risk it for XP</h2>
+    <p>Up to 3 flips. Then the machine locks for 5 hours. ⏳</p>
+    <div class="coin-machine"><span id="coinFace" class="pulse">🪙</span></div>
+    <button class="event-btn" id="coinButton" onclick="flipHubCoin()">FLIP COIN <span id="coinCount">0/3</span></button>
+    <div class="challenge-info" id="coinResult" style="margin-top:10px"></div>
+  </div>
+</div>
+</section>
+<section class="section">
+  <div class="home-hub">
+    <div class="hub-card">
+      <div class="hub-top"><div><div class="hub-label">⚡ Today's mission</div><h2>One more game. One more level.</h2></div><span>+25 XP</span></div>
+      <div class="mission-big">
+        <div class="mi" id="missionIcon">🎯</div>
+        <div><strong id="missionTitle">Daily Challenger</strong><span id="missionText">Play 3 different games today.</span></div>
+        <div class="mission-reward" id="missionProgress">0/3</div>
+      </div>
+      <div class="hub-actions">
+        <a class="hub-btn main" href="#games">🎮 Find a Game</a>
+        <button class="hub-btn" onclick="openAchievements()">🏆 Collection</button>
+        <button class="hub-btn" onclick="openProfile()">👤 Profile</button>
+      </div>
+      <div class="activity"><i class="activity-dot"></i><span><strong id="activityText">The hub is waiting for you.</strong> — make your next run count.</span></div>
+    </div>
+  </div>
+  <div class="mini-grid">
+    <div class="mini-tile"><b>⚡ <span id="quickBest">0</span></b><span>BEST SCORE</span></div>
+    <div class="mini-tile"><b>🔥 <span id="quickStreak">0</span></b><span>DAY STREAK</span></div>
+    <div class="mini-tile"><b>🎮 <span id="quickGames">0</span></b><span>GAMES PLAYED</span></div>
+  </div>
+</section>
+<div class="section-divider"></div>
 
 <section class="section" id="challenges">
     <div class="section-head">
@@ -667,6 +729,13 @@ footer strong{color:#c4b5fd}
             <div class="icon">🔢</div>
             <h3>Guess The Number</h3>
             <p>Find the secret number before your attempts run out.</p>
+            <span class="play">PLAY →</span>
+        </a>
+
+        <a class="game" href="/sandbox.html">
+            <div class="badge">FREE ROAM</div><div class="icon">🌎</div>
+            <h3>Mini Sandbox</h3>
+            <p>Explore, collect coins, dodge enemies and upgrade your little world.</p>
             <span class="play">PLAY →</span>
         </a>
 
@@ -1134,6 +1203,134 @@ function updatePlayerSystem(){
 }
 
 updatePlayerSystem();
+
+
+/* =========================
+   HOMEPAGE FUN SYSTEM
+========================= */
+function daySeed(){return Number(getToday().replaceAll('-',''))}
+function refreshHomeFun(){
+  const games=Number(localStorage.getItem('gamesPlayed')||0);
+  const today=getToday();
+  const played=JSON.parse(localStorage.getItem('dailyGames_'+today)||'[]');
+  const best=Number(document.getElementById('bestScore')?.textContent||0);
+  document.getElementById('quickBest').textContent=best;
+  document.getElementById('quickStreak').textContent=localStorage.getItem('streak')||0;
+  document.getElementById('quickGames').textContent=games;
+  const missions=[
+    ['🎯','Daily Challenger','Play 3 different games today.',3],
+    ['🔥','Warm Up','Play 2 games today.',2],
+    ['🧠','Explorer','Try 4 different games today.',4],
+    ['⚡','Speed Runner','Play 5 different games today.',5]
+  ];
+  const m=missions[daySeed()%missions.length];
+  document.getElementById('missionIcon').textContent=m[0];
+  document.getElementById('missionTitle').textContent=m[1];
+  document.getElementById('missionText').textContent=m[2];
+  document.getElementById('missionProgress').textContent=Math.min(played.length,m[3])+'/'+m[3];
+  const lines=[
+    'The hub is waiting for your next high score.',
+    'Someone just broke their record. Can you beat yours?',
+    'A new challenge is hiding in the game list.',
+    'Your next game could unlock an achievement.',
+    'The leaderboard is watching. 👀'
+  ];
+  document.getElementById('activityText').textContent=lines[daySeed()%lines.length];
+}
+
+/* award XP whenever a game is launched */
+document.querySelectorAll('.game,.featured-play').forEach(link=>{
+  link.addEventListener('click',()=>{ addPlayerXP(10); refreshHomeFun(); });
+});
+refreshHomeFun();
+
+
+const COIN_KEY="hubCoinData";
+const COIN_COOLDOWN=5*60*60*1000;
+let coinBusy=false;
+
+function getCoinData(){
+  try{
+    const d=JSON.parse(localStorage.getItem(COIN_KEY));
+    if(!d || typeof d!=='object') return {count:0,lockedUntil:0};
+    return {count:Number(d.count)||0,lockedUntil:Number(d.lockedUntil)||0};
+  }catch(e){
+    return {count:0,lockedUntil:0};
+  }
+}
+
+function saveCoinData(d){
+  localStorage.setItem(COIN_KEY,JSON.stringify(d));
+}
+
+function updateCoinUI(){
+  const d=getCoinData();
+  const btn=document.getElementById("coinButton");
+  const count=document.getElementById("coinCount");
+  const result=document.getElementById("coinResult");
+  if(!btn||!count||!result) return;
+
+  if(d.lockedUntil && Date.now()>=d.lockedUntil){
+    localStorage.removeItem(COIN_KEY);
+    coinBusy=false;
+    return updateCoinUI();
+  }
+
+  count.textContent=d.count+"/3";
+
+  if(d.lockedUntil){
+    const left=Math.max(0,d.lockedUntil-Date.now());
+    const h=Math.floor(left/3600000);
+    const m=Math.floor((left%3600000)/60000);
+    const sec=Math.floor((left%60000)/1000);
+    result.textContent=`🔒 All 3 flips used • Come back in ${h}h ${String(m).padStart(2,"0")}m ${String(sec).padStart(2,"0")}s`;
+    btn.disabled=true;
+    btn.innerHTML='🔒 LOCKED <span id="coinCount">3/3</span>';
+    return;
+  }
+
+  btn.disabled=coinBusy || d.count>=3;
+  btn.innerHTML=(coinBusy?'🪙 FLIPPING...':'FLIP COIN ')+'<span id="coinCount">'+d.count+'/3</span>';
+  if(d.count<3 && !coinBusy && !result.textContent.includes('HEADS') && !result.textContent.includes('TAILS')){
+    result.textContent='3 flips available • then a 5-hour cooldown.';
+  }
+}
+
+function flipHubCoin(){
+  if(coinBusy) return;
+  const d=getCoinData();
+  if(d.lockedUntil && Date.now()<d.lockedUntil){ updateCoinUI(); return; }
+  if(d.count>=3){ updateCoinUI(); return; }
+
+  coinBusy=true;
+  const face=document.getElementById("coinFace");
+  const result=document.getElementById("coinResult");
+  if(face) face.textContent="🪙";
+  if(result) result.textContent="Flipping...";
+  updateCoinUI();
+
+  setTimeout(()=>{
+    const win=Math.random()<0.5;
+    const xp=win?15:5;
+    d.count++;
+    addPlayerXP(xp);
+
+    if(face) face.textContent=win?"👑":"😅";
+    if(result) result.textContent=win?"HEADS! +15 XP 🔥":"TAILS! +5 XP 😎";
+
+    // The 5-hour timer begins only after the 3rd flip is completed.
+    if(d.count>=3){
+      d.lockedUntil=Date.now()+COIN_COOLDOWN;
+    }
+
+    saveCoinData(d);
+    coinBusy=false;
+    updateCoinUI();
+  },650);
+}
+
+updateCoinUI();
+setInterval(updateCoinUI,1000);
 </script>
 </body>
 </html>
